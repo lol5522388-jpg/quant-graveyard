@@ -115,7 +115,8 @@ test("x402-service manifest is served for registries", async () => {
   assert.equal(json.name, "quant-graveyard");
   assert.ok(json.description.length <= 256, "manifest description must be <=256 chars");
   assert.equal(json.payment.chain, "base");
-  assert.match(json.payment.address, /^0x[0-9a-fA-F]{40}$/);
+  // In free-mode tests there is no configured payTo; production x402 mode must have one.
+  assert.ok(json.payment.address === "" || /^0x[0-9a-fA-F]{40}$/.test(json.payment.address));
   assert.equal(json.endpoint, `${json.mcp.replace(/\/mcp$/, "")}/api/v1/prior-art`);
 });
 

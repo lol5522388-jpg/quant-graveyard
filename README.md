@@ -229,7 +229,7 @@ qa/                 independent QA report (internal)
 
 ## Verification summary (local)
 
-- `npm test`: 34 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E, stdio bridge E2E.
+- `npm test`: 35 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API, teaser rate limit, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E (incl. Bazaar metadata), stdio bridge E2E.
 - x402 E2E: real `@x402/fetch` and `@x402/mcp` clients signing against the server, verified/settled by a mock facilitator; 402 `accepts[].amount` = `"10000"` for $0.01; receipts carry buyer address + transaction; paid events logged; referral `?ref=` recorded.
 - `/openapi.json`: 13 paths, paid ops declare `x-payment-info` + `responses.402` + input/output schemas + `security: []`; free ops `security: []`; `info.x-guidance` and `x-agentcash-guidance.llmsTxtUrl` present. `@agentcash/discovery discover` reports 13 resources, **0 warnings** (with favicon and bundle input schema fixed).
 - Content gate: 30/11/7, 48 unique ids, all related refs resolve, no internal fields in compiled KB; leak scan 0 errors.

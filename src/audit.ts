@@ -144,6 +144,10 @@ const RE = {
     /\b(filter|signal|entry|enter|choose|chose|decide|screen|rank|select|only (trade|take)|requires?)\b/i,
     /過濾|过滤|信號|信号|進場|进场|選擇|选择|篩選|筛选/,
   ],
+  lookaheadTodayFilter: [
+    /\b(?:buy|sell|enter|short|long|filter|signal|screen|rank|select|choose|decide|only (?:trade|take))\b.{0,80}\b(?:today'?s? (?:close|high|low|range|volume)|current day'?s? (?:close|high|low)|day'?s close)\b|\b(?:today'?s? (?:close|high|low|range|volume)|current day'?s? (?:close|high|low)|day'?s close)\b.{0,80}\b(?:buy|sell|enter|short|long|filter|signal|screen|rank|select|choose|decide)\b/i,
+    /(?:買入|买入|賣出|卖出|做多|做空|過濾|过滤|篩選|筛选).{0,40}(?:當日|当日|今天).{0,10}(?:收盤|收盘|最高|最低)|(?:當日|当日|今天).{0,10}(?:收盤|收盘|最高|最低).{0,40}(?:買入|买入|賣出|卖出|做多|做空)/,
+  ],
   lookaheadSameBar: [
     /\b(same[- ]?(bar|candle)|within (the )?(entry|signal) bar|entry[- ]bar (high|low|stop)|signal[- ]bar (high|low)|trail(ing)?\s+(stop|stop[- ]?loss)?\s*(using|with|on)?\s*(the )?same (bar|candle)|same bar (high|low))\b/i,
     /同一根(?:K|k|bar|candle)|當根(?:K|k)|当根(?:K|k)|同一根K線/,
@@ -370,7 +374,12 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
   }
 
   const today = matchAny(plan, RE.lookaheadToday);
-  if (today && hasAny(plan, RE.lookaheadFilterContext)) {
+  const todayFilter = today ? matchAny(plan, RE.lookaheadTodayFilter) : null;
+  const todaySnippet = today ? snippet(plan, today.matched, 70) : "";
+  const isExitToday =
+    /\b(exit|close|flat|flatten|take[- ]?profit|target|end[- ]of[- ]day|eod)\b.{0,45}\b(today'?s? (close|high|low|range|volume)|current day'?s? (close|high|low)|day'?s close)\b/i.test(todaySnippet) ||
+    /\b(today'?s? (close|high|low|range|volume)|current day'?s? (close|high|low)|day'?s close)\b.{0,30}\b(exit|close|flat|flatten|take[- ]?profit|target)\b/i.test(todaySnippet);
+  if (today && todayFilter && !isExitToday) {
     add({
       id: "lookahead_today_filter",
       severity: "critical",

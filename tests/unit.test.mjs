@@ -129,6 +129,19 @@ test("audit: same-day close filter and full-sample threshold are flagged as look
   assert.ok(r.findings.some((f) => f.id === "lookahead_full_sample_threshold"));
 });
 
+test("audit: 'buy when today's close…' is critical look-ahead; an EOD exit at today's close is only a timing check", () => {
+  const buy = doAudit(
+    "Buy stocks when today's close is above the 60-day moving average; stop 1 ATR; costs included; OOS 2024-2026; risk 1%.",
+  );
+  assert.ok(buy.findings.some((f) => f.id === "lookahead_today_filter" && f.severity === "critical"));
+
+  const exit = doAudit(
+    "Enter 15m ORB at the next bar open; exit at today's close; stop 1 ATR; costs included; OOS 2024-2026; risk 1%.",
+  );
+  assert.ok(!exit.findings.some((f) => f.id === "lookahead_today_filter"));
+  assert.ok(exit.findings.some((f) => f.id === "today_close_check" && f.severity === "medium"));
+});
+
 test("audit: martingale / all-in / guaranteed → critical findings", () => {
   const r = doAudit("Martingale grid bot, all-in on a 50k evaluation, guaranteed 100% win rate, double down on losers.");
   assert.equal(r.verdict, "stop_high_risk");

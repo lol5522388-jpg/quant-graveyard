@@ -75,6 +75,14 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
     res.setHeader("X-QG-Version", PRODUCT.version);
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'",
+    );
+    if (req.secure || String(req.header("x-forwarded-proto") || "").split(",")[0].trim() === "https") {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
     next();
   });
 
@@ -321,7 +329,11 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
       const sid = String(req.header("mcp-session-id") || "");
       const s = sid ? streamSessions.get(sid) : undefined;
       if (!s) {
-        res.status(400).json({ jsonrpc: "2.0", error: { code: -32000, message: "Bad Request: Mcp-Session-Id header required for GET." }, id: null });
+        if (sid) {
+          res.status(404).json({ jsonrpc: "2.0", error: { code: -32001, message: "Session not found or expired. Re-initialize." }, id: null });
+        } else {
+          res.status(400).json({ jsonrpc: "2.0", error: { code: -32000, message: "Bad Request: Mcp-Session-Id header required for GET." }, id: null });
+        }
         return;
       }
       s.lastSeen = Date.now();

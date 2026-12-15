@@ -3,7 +3,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $pidFile = Join-Path $root ".live\stable-pids.json"
 if (Test-Path $pidFile) {
   $p = Get-Content $pidFile -Raw | ConvertFrom-Json
-  foreach ($id in @($p.server, $p.loop)) {
+  foreach ($id in @($p.server, $p.loop, $p.watchdog)) {
     if ($id) {
       $proc = Get-Process -Id ([int]$id) -ErrorAction SilentlyContinue
       if ($proc) {

@@ -19,7 +19,7 @@ if (-not (Test-Path (Join-Path $env:USERPROFILE ".ssh\id_ed25519_srvus"))) { thr
 if (Test-Path $pidFile) {
   try {
     $old = Get-Content $pidFile -Raw | ConvertFrom-Json
-    foreach ($id in @($old.server, $old.loop)) { if ($id) { Stop-Process -Id ([int]$id) -Force -ErrorAction SilentlyContinue } }
+    foreach ($id in @($old.server, $old.loop, $old.watchdog)) { if ($id) { Stop-Process -Id ([int]$id) -Force -ErrorAction SilentlyContinue } }
   } catch { }
 }
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
@@ -49,10 +49,13 @@ Start-Sleep -Seconds 2
 
 # Tunnel keep-alive loop.
 $loop = Start-Process -FilePath "powershell" -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", (Join-Path $root "scripts\srvus-loop.ps1") -PassThru -WindowStyle Hidden
+# API watchdog (restarts node if /healthz stops answering).
+$watchdog = Start-Process -FilePath "powershell" -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", (Join-Path $root "scripts\watchdog.ps1") -PassThru -WindowStyle Hidden
 
 @{
   server = $server.Id
   loop = $loop.Id
+  watchdog = $watchdog.Id
   url = $url
   kind = "srv.us"
   started_at = (Get-Date).ToString("o")
@@ -66,7 +69,7 @@ for ($i = 0; $i -lt 20; $i++) {
     if ($r.StatusCode -eq 200) { $ok = $true; break }
   } catch { }
 }
-Write-Host "API pid=$($server.Id)  tunnel-loop pid=$($loop.Id)"
+Write-Host "API pid=$($server.Id)  tunnel-loop pid=$($loop.Id)  watchdog pid=$($watchdog.Id)"
 Write-Host "stable URL: $url"
 if ($ok) {
   Write-Host "healthz: OK"

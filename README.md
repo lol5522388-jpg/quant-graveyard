@@ -135,7 +135,7 @@ PAYMENT_MODE=free npm run dev
 
 `scripts/start-live.ps1` starts the API plus a public HTTPS tunnel (Cloudflare quick tunnel, with a Serveo SSH fallback when Cloudflare rate-limits), updates `PUBLIC_BASE_URL` in `.env`, and writes `live-url.txt` + `.live/pids.json`; `scripts/stop-live.ps1` stops both. The URL is **temporary** (no uptime guarantee; changes on restart) — use it for demos and payment tests only, **not** as the final URL for MCP Registry or x402 directories. For a real listing, deploy with the Docker/Render/Fly configs under a stable domain.
 
-**Stable-URL interim (`srv.us`)**: `scripts/start-stable.ps1` runs the API plus a persistent `srv.us` SSH tunnel whose URL is derived from a fixed SSH key (`~/.ssh/id_ed25519_srvus`), so it survives reconnects; `scripts/srvus-loop.ps1` auto-reconnects and `scripts/stop-stable.ps1` stops it. A logon shortcut starts it automatically. The URL is stable, but it is still a tunnel through one PC + a free single-instance service — not a cloud SLA. Use Render/Fly/VPS + a custom domain for the final listing.
+**Stable-URL interim (`srv.us`)**: `scripts/start-stable.ps1` runs the API plus a persistent `srv.us` SSH tunnel whose URL is derived from a fixed SSH key (`~/.ssh/id_ed25519_srvus`), so it survives reconnects; `scripts/srvus-loop.ps1` auto-reconnects, `scripts/watchdog.ps1` restarts the API if `/healthz` fails, and `scripts/stop-stable.ps1` stops all three. A logon shortcut starts it automatically. The URL is stable, but it is still a tunnel through one PC + a free single-instance service — not a cloud SLA. Use Render/Fly/VPS + a custom domain for the final listing.
 
 ### Local x402 staging (Base Sepolia + mock facilitator)
 ```bash

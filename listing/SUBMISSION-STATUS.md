@@ -10,6 +10,7 @@
   - ✅ **x402scan**: origin registered via SIWX on 2026-12-16 (`registered: 7` paid routes, `public: 7`, `failed: 0`, `total: 14`, contact email accepted). AgentCash/x402scan discovery now has the origin.
   - ✅ **true402**: registered 2026-12-16 (`POST https://true402.dev/api/v1/services` → 201, id `d4fadc89-3996-4ce3-8d3c-8a556bd88b06`) after adding `/.well-known/x402-service.json` (short description ≤256 chars). Discovery-only; trust score is 0 until their ledger sees settlements.
   - ✅ **Agent402**: registered 2026-12-16 (`POST https://agent402.tools/api/index/register` → 200 `{listed:true, toolCount:13, routable:true, health:1, networks:["eip155:8453"]}`). Crawler reads OpenAPI; unproven until settlement history.
+  - ✅ **Glama**: auto-indexed from GitHub at `https://glama.ai/mcp/servers/lol5522388-jpg/quant-graveyard` (10 tools, TDQS A 3.8/5.0; page shows "Remote" + Finance/Search/Research & Data). Claimed? No — claim later via GitHub sign-in; README re-sync will update the stale "not deployed" status text.
   - ⏳ **mcp.directory**: submitted 2026-12-16, pending review (≤24h).
   - ⏳ **mcpservers.org**: submitted 2026-12-16 (remote URL + x402/no-auth, free review ≤2 weeks).
   - ❌ **mcp.so** and **MCP Market**: both redirected to paid checkout ($69 / $29 after HK$562 / SGD 39.22); not submitted, no payment made.

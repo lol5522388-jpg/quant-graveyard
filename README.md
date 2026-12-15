@@ -209,16 +209,16 @@ The storefront is served by the app at `/` (`public/index.html`, placeholders re
 
 ## Go-live blockers
 
-The build is complete; the following are **owner inputs**, not code work:
+**Current state (2026-12-16):** public GitHub repo is live; interim stable-URL endpoint is `https://ib4djbdiywb554ym7t4qdrw43i.srv.us` (srv.us tunnel; no cloud SLA); x402scan, true402, Agent402 and Glama are live; mcp.directory and mcpservers.org are in review; mcp.so/MCP Market require paid listings; official MCP Registry, a cloud host (Render) and a real mainnet settlement are pending. The remaining items are **owner inputs / one-time authorizations**, not code work:
 
-- **B1 — Public HTTPS host + (ideally) custom domain.** Not localhost, not a preview/tunnel URL. Render/Fly/VPS all work; custom domain avoids listing friction (some directories reject free-compute/tunnel domains).
-- **B2 — Receiving wallet address (Base mainnet)** for `PAY_TO_ADDRESS`, plus a small USDC balance on a buyer test wallet for the first live settlement. Never commit the private key; for the stdio bridge it goes in the MCP client's env.
-- **B3 — (Optional, for Coinbase Agentic Market/CDP Bazaar) CDP account + API keys**, if we want the CDP-facilitated Bazaar catalog in addition to the PayAI facilitator; needs an auth adapter.
-- **Contact email** for OpenAPI/listing sites; **GitHub** access (already available in this workspace) to push the public repo and publish the MCP Registry entry.
+- **B1 — Final cloud host + (ideally) custom domain.** The srv.us URL is stable across reconnects but depends on one PC + a free single-instance tunnel. For the final listing: Render/Fly/VPS + custom domain, or Hugging Face PRO (Docker Spaces now require PRO). A Render API key (`RENDER_API_KEY` or `%LOCALAPPDATA%\quant-graveyard\render-api-key.txt`) enables `node scripts/deploy-render.mjs`.
+- **B2 — Receiving wallet + real settlement.** A fresh self-custody Base wallet is live as `PAY_TO_ADDRESS` (`0xFC8896F46cDA52d55cEAE6eb3537B0994Fd4be9e`, key in `%LOCALAPPDATA%\quant-graveyard\wallets.json`). The owner's Binance address is **not** used until confirmed as the Base-network deposit address. For the first real test: send ~$1 USDC on Base to buyer `0x4062a41385aeC0121B7855B846c4412E427ade01`, then run `node scripts/live-paid-test.mjs`.
+- **B3 — (Optional, for Coinbase Agentic Market/CDP Bazaar) CDP account + API keys**; needs a JWT auth adapter. Default PayAI facilitator already handles x402 exact + bazaar metadata.
+- **MCP Registry authorization**: `listing/server.json` validates with the live URL; publishing needs `mcp-publisher login github` device authorization (or a PAT). Glama already auto-indexed the repo; x402scan/true402/Agent402 are registered.
 - **Confirm the referral terms** (30% of attributed paid calls, monthly USDC, minimum $10, manual in v1). They are a launch proposal; the owner can adjust or disable the program before/after launch. The referral endpoint and landing page currently state the 30% offer.
-- **Optional paid listing fees** (owner approval): e.g. mcp.so $69, x402-list $1 on free-compute hosts, nohumans $0.25, etc. The free channels are listed first.
+- **Optional paid listing fees** (owner approval): mcp.so $69, MCP Market $29, x402-list $1 on free-compute hosts, nohumans $0.25; the free channels were used first.
 
-After those, the Lead/owner can: deploy, run the discovery check, create the public GitHub repo, publish to the MCP Registry, register x402scan, and submit listings. Nothing in this repo claims any listing is live.
+Do not claim a cloud host, official MCP Registry listing, real mainnet settlement, or paid-verified status until each is actually done. The srv.us endpoint is a real interim demo and several directories now point at it; keep the SSH key and PC alive, or migrate and re-register.
 
 ---
 

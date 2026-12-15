@@ -29,9 +29,9 @@
 - ✅ Free **`agent_kit`** tool/endpoint + `growth/AI-BUYER-TEST.md`: a real DeepSeek pilot where the baseline assistant never mentioned prior art, while the same assistant with the tool card called `prior_art_check` first, audited a risky prop plan ("No — not yet"), and said it would recommend/resell the product ("yes, with conditions — 30% is not the reason"). Single-run pilot, not an independent benchmark.
 
 **Not done / owner-blocked:**
-- ❌ Public HTTPS host + domain (B1), Base wallet + USDC (B2), contact email, GitHub publish (B3/CDP optional).
+- ⏳ Final cloud host + custom domain (B1) — interim srv.us endpoint is live; Render needs an API key, HF Docker needs PRO. Receiving wallet is live (fresh Base wallet); buyer still needs USDC for the first real settlement (B2). Contact email set; GitHub repo public; B3/CDP optional.
 - ❌ **CDP Facilitator auth is not implemented.** The code supports `FACILITATOR_URL` + optional Bearer `FACILITATOR_TOKEN`; CDP uses JWT (`CDP_API_KEY_ID`/`CDP_API_KEY_SECRET`) and needs a small adapter. Default mainnet facilitator is PayAI (`https://facilitator.payai.network`, no key, advertises `bazaar`); CDP/Agentic Market listing still needs the adapter or a CDP-compatible endpoint.
-- ❌ Real mainnet payment, real Bazaar/CDP indexing, MCP Registry publish, x402scan registration, x402-list, mcp.so, awesome-list PRs, launch posts. All gated on the public URL + wallet.
+- ❌ Real mainnet payment, real Bazaar/CDP indexing, official MCP Registry publish, x402-list, mcp.so/MCP Market (paid), awesome-list PRs, launch posts. x402scan/true402/Agent402/Glama are live; mcp.directory + mcpservers.org are in review.
 
 **Actual env names in code:** `PUBLIC_BASE_URL`, `PAYMENT_MODE`, `PAYMENT_NETWORK`, `PAY_TO_ADDRESS`, `FACILITATOR_URL`, `FACILITATOR_TOKEN`, `KB_PATH`, `KB_JSON_B64`, `CONTACT_EMAIL`, `DATA_DIR`, `ADMIN_TOKEN`, `TRUST_PROXY`, `FREE_RATE_PER_MINUTE`. (The `X402_PAY_TO` / `CDP_API_KEY_ID` names below are from the pre-build research notes; use the actual names in `README.md` / `.env.example`.)
 

@@ -282,7 +282,7 @@ export function doPriorArt(ideaRaw: string, market?: string, timeframe?: string)
   let verdict: PriorArtResult["verdict"];
   if (selectedRanked.length === 0 && guideRanked.length === 0) {
     verdict = "no_direct_match";
-  } else if (direct && topConcept >= 0.5 && topIsNegative) {
+  } else if (direct && topConcept >= 0.75 && topIsNegative) {
     verdict = "likely_already_tested_negative";
   } else if (direct) {
     verdict = "tested_with_mixed_evidence";

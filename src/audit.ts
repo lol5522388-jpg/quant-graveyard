@@ -90,16 +90,20 @@ const RE = {
     /樣本外|样本外|前向測試|向前測試/,
   ],
   preReg: [
-    /\b(pre[- ]?regist|pre[- ]?register|registered hypothesis|hypothesis first|written before|preregistered)\b/i,
+    /\b(pre[- ]?regist\w*|registered hypothesis|hypothesis first|written before|preregistered)\b/i,
     /預先註冊|预先注册|先寫假設|先写假设/,
   ],
   sizing: [
-    /\b(position siz|risk per trade|percent risk|%\s*risk|risk(ing)?\s+\d+(\.\d+)?\s*%|fixed fractional|kelly|max(imum)? drawdown|drawdown limit|daily loss limit|risk budget)\b/i,
+    /\b(position siz\w*|risk per trade|percent risk|%\s*risk|risk(?:ing)?\s+(?:up to\s+)?\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*%\s*(?:per trade|risk)|fixed fractional|kelly|max(?:imum)? drawdown|drawdown limit|daily loss limit|risk budget)/i,
     /倉位|仓位|每筆風險|每笔风险|風險|风险|回撤/,
   ],
   prop: [
     /\b(prop firm|proprietary firm|evaluation|eval account|funded account|trailing drawdown|daily loss limit|dll|mll|consistency rule|payout|Topstep|The5ers|Apex|TradeDay|FFN|BluSky)\b/i,
     /考核|出金|回撤|自營|自营/,
+  ],
+  propDetail: [
+    /\b(trailing (?:max(?:imum)? )?loss|trailing drawdown|mll|dll|daily loss limit|consistency rule|consistency|payout cap|max(?:imum)? loss|failure threshold|qualifying days?)\b/i,
+    /追蹤|追踪|每日虧損|每日亏损|一致性|出金上限|最大虧損|最大亏损/,
   ],
   dataScope: [
     /\b(201[5-9]|202[0-6]|years?|markets?|instruments?|trades?\b|sample|RTH|1m|5m|15m|daily|futures?|CFD|equit(y|ies)|crypto|BTC|ETH|NQ|MNQ|ES|MES|GC|MGC|CL|6E)\b/i,
@@ -167,7 +171,7 @@ const RE = {
   highRiskPerTrade: [/\brisk(?:ing)?\s+(?:up to\s+)?(\d+(?:\.\d+)?)\s*%/i],
   highLeverage: [/\b(\d{2,})\s*x\s*(?:leverage|margin|notional)|\b(?:leverage|margin)\s*(?:of|:|=)?\s*(\d{2,})\s*x/i],
   accountStacking: [
-    /\b(stack(?:ing)? accounts?|account stacking|open (a )?new account (after|when|each time) (i |you )?(blow|fail)|multiple accounts? (with |running )?(the )?same (strategy|system)|copy (the )?same (strategy|trades?) (across|to) (all|several|multiple) accounts?|(?:10|15|20|21)\s+accounts?)\b/i,
+    /\b(stack(?:ing)? accounts?|account stacking|open (a )?new account (after|when|each time) (i |you )?(blow|fail)|multiple accounts? (with |running )?(the )?same (strategy|system)|copy (the )?same (strategy|trades?) (across|to) (all|several|multiple) accounts?|\d+\s+accounts?\b.{0,40}\bsame (strategy|system)\b|(?:5|10|15|20|21)\s+(?:prop\s+)?accounts?)\b/i,
     /多個帳戶同一策略|多个账户同一策略|爆倉.*開新|爆仓.*开新/,
   ],
   unrealisticFill: [
@@ -205,7 +209,7 @@ const GUIDE_REFS: Record<string, string[]> = {
   multipleTesting: ["validation-protocol"],
   lookahead: ["look-ahead-audit", "validation-protocol"],
   overfit: ["validation-protocol", "ai-agent-failure-modes"],
-  smallSample: ["validation-protocol", "beginners-90-day-roadmap"],
+  smallSample: ["validation-protocol", "beginner-90-day-roadmap"],
   guarantee: ["ai-agent-failure-modes", "prop-firm-math"],
   martingale: ["execution-and-ops", "prop-firm-math"],
   allIn: ["prop-firm-math", "execution-and-ops"],
@@ -271,6 +275,7 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
   const hasPre = hasAny(plan, RE.preReg);
   const hasSizing = hasAny(plan, RE.sizing);
   const hasProp = hasAny(plan, RE.prop);
+  const hasPropDetail = hasAny(plan, RE.propDetail);
   const hasScope = hasAny(plan, RE.dataScope);
   const hasBacktest = hasAny(plan, RE.noBacktestMention);
   const hasMulti = hasAny(plan, RE.multipleTesting);
@@ -493,8 +498,18 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
         title: `Risk per trade is ${pct}% — high`,
         evidence: snippet(plan, highRisk[0]),
         why: "Even with a positive edge, 3%+ per trade makes a 5–6 loss streak dangerous and can breach a daily loss limit.",
-        fix: "Consider 0.25–1% per trade depending on account rules and win/loss profile; stress-test the losing streak.",
-        guide_refs: ["prop-firm-math"],
+      fix: "Consider 0.25–1% per trade depending on account rules and win/loss profile; stress-test the losing streak.",
+      guide_refs: ["prop-firm-math"],
+    });
+    } else if (pct >= 2) {
+      add({
+        id: "risk_per_trade_elevated",
+        severity: "medium",
+        title: `Risk per trade is ${pct}% — elevated for an evaluation`,
+        evidence: snippet(plan, highRisk[0]),
+        why: "2% per trade on a 50k evaluation is roughly $1,000 — close to a $1,000 daily loss limit and half of a $2,000 trailing max loss. A few consecutive losses can end the account.",
+        fix: "For an evaluation, consider 0.5–1% per trade and cap daily loss well below the firm's DLL; reserve 1.5–2% only if the edge and stop distance justify it.",
+        guide_refs: ["prop-firm-math", "execution-and-ops"],
       });
     }
   }
@@ -518,7 +533,9 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
   const small = plan.match(/\b(?:n\s*=\s*(\d+)|(\d+)\s+trades?|only\s+(\d+)\s+(?:days?|weeks?|months?|trades?))\b/i);
   if (small) {
     const n = Number(small[1] ?? small[2] ?? small[3] ?? 0);
-    if (n > 0 && n < 100 && /\btrades?\b/i.test(small[0])) {
+    const isTrades = /\btrades?\b/i.test(small[0]);
+    const isNEquals = /^n\s*=/i.test(small[0]);
+    if (n > 0 && n < 100 && (isTrades || isNEquals)) {
       add({
         id: "small_sample",
         severity: "high",
@@ -583,6 +600,19 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
     });
   }
 
+  const claim = matchAny(plan, RE.livePnlClaim);
+  if (claim) {
+    add({
+      id: "unverified_track_record_claim",
+      severity: "high",
+      title: "Claims of a verified / audited track record",
+      evidence: snippet(plan, claim.matched),
+      why: "Audited live track records are rare and easy to claim. Without a third-party audit or broker statements (net of fees, full drawdown, all accounts), this is marketing, not evidence.",
+      fix: "Ask for the audit report / broker statements, the net-of-fee equity curve including drawdowns, the full account count and the bad years. If none can be produced, treat the claim as unverified.",
+      guide_refs: ["practitioner-field-guide", "validation-protocol"],
+    });
+  }
+
   if (isTradePlan && !hasSizing && !tooShort) {
     add({
       id: "missing_risk_limits",
@@ -632,12 +662,12 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
     });
   }
 
-  if (hasProp && !hasOos && !tooShort) {
+  if (hasProp && !hasPropDetail && !tooShort) {
     add({
       id: "prop_math_unmodeled",
       severity: "medium",
       title: "Prop-firm account rules need explicit simulation",
-      evidence: "Prop evaluation is mentioned, but no OOS/account-rule simulation was found.",
+      evidence: "Prop evaluation is mentioned, but no explicit account-rule model (trailing MLL, daily loss limit, consistency, payout cap, qualifying days) was found.",
       why: "Pass rate depends on trailing max loss, daily loss limit, consistency rules, fees and payout caps — not just strategy P&L. Gap risk can breach a trailing max loss even with a stop.",
       fix: "Simulate the exact firm rules (trailing vs fixed MLL, DLL, consistency, fees) on the OOS equity curve and report P(pass), P(fail), median days and net EV.",
       guide_refs: ["prop-firm-math", "prop-firm-rules"],
@@ -671,7 +701,7 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
   }
 
   // ---- Matched prior art ----
-  const hits: SearchHit[] = plan.length >= 3 ? searchIndex(index, plan, { limit: 5 }) : [];
+  const hits: SearchHit[] = plan.length >= 3 ? searchIndex(index, plan, { limit: 5, types: ["failure"] }) : [];
   const matchedPriorArt = hits
     .filter((h) => h.item.type === "failure")
     .map((h) => {
@@ -727,13 +757,17 @@ export function auditPlan(planRaw: string, index: SearchIndex): AuditResult {
   if (hasMulti) risk -= 5;
   if (hasScope) risk -= 4;
   if (hasProp) risk -= 3;
+  // Any critical finding means "do not risk money": keep the score consistent
+  // with that verdict even when other positives are present.
+  if (findings.some((f) => f.severity === "critical")) risk = Math.max(risk, 75);
   risk = Math.max(5, Math.min(99, Math.round(risk)));
 
   const criticalCount = findings.filter((f) => f.severity === "critical").length;
+  const highCount = findings.filter((f) => f.severity === "high").length;
   let verdict: AuditResult["verdict"];
   if (tooShort) verdict = "insufficient_input";
   else if (criticalCount > 0 || risk >= 70) verdict = "stop_high_risk";
-  else if (risk >= 40) verdict = "fix_before_risking_money";
+  else if (risk >= 40 || highCount > 0) verdict = "fix_before_risking_money";
   else verdict = "plausible_verify_forward";
 
   const summary =

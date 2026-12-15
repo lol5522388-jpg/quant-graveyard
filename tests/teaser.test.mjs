@@ -72,6 +72,16 @@ test("unpaid paid routes still return 402 when the free budget is available", as
     const decoded = JSON.parse(Buffer.from(h, "base64").toString("utf8"));
     assert.equal(decoded.x402Version, 2);
     assert.equal(decoded.accepts[0].amount, "10000");
+    const body = await r.json();
+    assert.ok(body.preview?.results?.length > 0);
+
+    // Unpaid guide preview must not include the paid tldr bullets.
+    const g = await fetch(`${b2}/api/v1/guides/look-ahead-audit`);
+    assert.equal(g.status, 402);
+    const gb = await g.json();
+    assert.equal(gb.preview.id, "look-ahead-audit");
+    assert.ok(!("tldr" in gb.preview));
+    assert.ok(!("content" in gb.preview));
   } finally {
     await new Promise((r) => s2.close(r));
   }

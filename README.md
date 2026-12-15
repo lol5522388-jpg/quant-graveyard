@@ -168,7 +168,9 @@ Copy `.env.example` to `.env` and fill it. Key variables:
 | `DATA_DIR` | no | Paid-event log (analytics/referrals), default `./data` |
 | `ADMIN_TOKEN` | no | Enables admin-only fields on `GET /api/v1/stats` |
 | `TRUST_PROXY` | prod | `1` behind a reverse proxy (correct client IP + https URLs) |
-| `FREE_RATE_PER_MINUTE` | no | Per-IP limit on free endpoints (default 60) |
+| `FREE_RATE_PER_MINUTE` | no | Per-IP limit on free endpoints (default 60); unpaid 402 teasers on `/api/v1/search` and `/api/v1/prior-art` share this budget, so the free preview cannot be farmed through paid routes |
+| `MCP_SESSIONS_PER_MINUTE` | no | Max new MCP sessions per IP per minute (default 60) |
+| `MAX_MCP_SESSIONS` | no | Max concurrent in-memory MCP sessions (default 500; idle sessions are evicted) |
 
 **Facilitator note:** `facilitator.payai.network` and `x402.org` are hosted facilitators used here for x402 exact payments. The Coinbase CDP Facilitator (required for Agentic Market/CDP Bazaar indexing) uses JWT auth; this build supports bearer-token auth only, so CDP needs a small auth adapter or a provider that exposes a compatible endpoint. See [`listing/X402-AGENTIC-MARKET.md`](listing/X402-AGENTIC-MARKET.md).
 
@@ -201,6 +203,7 @@ The build is complete; the following are **owner inputs**, not code work:
 - **B2 — Receiving wallet address (Base mainnet)** for `PAY_TO_ADDRESS`, plus a small USDC balance on a buyer test wallet for the first live settlement. Never commit the private key; for the stdio bridge it goes in the MCP client's env.
 - **B3 — (Optional, for Coinbase Agentic Market/CDP Bazaar) CDP account + API keys**, if we want the CDP-facilitated Bazaar catalog in addition to the PayAI facilitator; needs an auth adapter.
 - **Contact email** for OpenAPI/listing sites; **GitHub** access (already available in this workspace) to push the public repo and publish the MCP Registry entry.
+- **Confirm the referral terms** (30% of attributed paid calls, monthly USDC, minimum $10, manual in v1). They are a launch proposal; the owner can adjust or disable the program before/after launch. The referral endpoint and landing page currently state the 30% offer.
 - **Optional paid listing fees** (owner approval): e.g. mcp.so $69, x402-list $1 on free-compute hosts, nohumans $0.25, etc. The free channels are listed first.
 
 After those, the Lead/owner can: deploy, run the discovery check, create the public GitHub repo, publish to the MCP Registry, register x402scan, and submit listings. Nothing in this repo claims any listing is live.
@@ -226,7 +229,7 @@ qa/                 independent QA report (internal)
 
 ## Verification summary (local)
 
-- `npm test`: 31 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E, stdio bridge E2E.
+- `npm test`: 34 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E, stdio bridge E2E.
 - x402 E2E: real `@x402/fetch` and `@x402/mcp` clients signing against the server, verified/settled by a mock facilitator; 402 `accepts[].amount` = `"10000"` for $0.01; receipts carry buyer address + transaction; paid events logged; referral `?ref=` recorded.
 - `/openapi.json`: 13 paths, paid ops declare `x-payment-info` + `responses.402` + input/output schemas + `security: []`; free ops `security: []`; `info.x-guidance` and `x-agentcash-guidance.llmsTxtUrl` present. `@agentcash/discovery discover` reports 13 resources, **0 warnings** (with favicon and bundle input schema fixed).
 - Content gate: 30/11/7, 48 unique ids, all related refs resolve, no internal fields in compiled KB; leak scan 0 errors.

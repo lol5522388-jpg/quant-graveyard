@@ -331,7 +331,7 @@ const GENERIC_QUERY_TERMS = new Set(
 
 const INSTRUMENT_TERMS = new Set(
   (
-    "nq mnq es mes ym mym rty m2k dax spy sp500 spx gold gc mgc xau silver si sil copper hg platinum pl palladium pa oil crude cl rb ho ng rbob gas btc bitcoin eth ethereum ether crypto cryptocurrency sol solana forex fx currency currencies 6e 6a 6b 6c 6j 6s 6m 6n bond bonds treasury treasuries zn zf zb zt tn ub yield rates stock stocks equity equities etf etfs metal metals commodity commodities energy grain grains wheat corn soy soybean soybeans zm zs zc zw ke dollar euro yen pound futur future futures " +
+    "nq mnq es mes ym mym rty m2k dax spy sp500 spx qqq qqqm dia iwm tlt gld voo vti aapl msft nvda tsla amzn googl meta gold gc mgc xau silver si sil copper hg platinum pl palladium pa oil crude cl rb ho ng rbob gas btc bitcoin eth ethereum ether crypto cryptocurrency sol solana forex fx currency currencies 6e 6a 6b 6c 6j 6s 6m 6n bond bonds treasury treasuries zn zf zb zt tn ub yield rates stock stocks equity equities etf etfs metal metals commodity commodities energy grain grains wheat corn soy soybean soybeans zm zs zc zw ke dollar euro yen pound futur future futures " +
     "nvidia tesla apple microsoft nasdaq russell dow jones "
   ).split(/\s+/),
 );
@@ -452,8 +452,9 @@ export function priorArtRank(index: SearchIndex, query: string, limit = 10): Pri
     allConceptTerms.set(tok, 1);
   }
   const qLower = query.toLowerCase();
-  // If everything was filtered out, fall back to all query terms.
-  const conceptTerms = allConceptTerms.size > 0 ? allConceptTerms : expanded.terms;
+  // If everything was filtered out, there is no concept to match: do not fall
+  // back to generic words (otherwise "I want to trade" gets confident matches).
+  const conceptTerms = allConceptTerms;
   const conceptList = Array.from(conceptTerms.keys());
   const rawHits = searchIndex(index, query, { limit: 50 });
   const byId = new Map(rawHits.map((h) => [h.item.id, h]));

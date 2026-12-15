@@ -12,7 +12,7 @@
 - ✅ Paid HTTP responses carry `meta` (`product`, `version`, `request_id`, `price_paid`, `ref`, `attribution`, `disclaimer`) + `X-QG-Request-Id` headers. Paid-event log append-only; `X-Referrer` wins over `?ref=`; MCP `referrer` accepted on `prior_art_check`/`audit_trading_plan`/`get_bundle`; only settled 200s are logged. Referral terms at `/api/v1/referral-program`.
 - ✅ Storefront at `/` (EN + 中文摘要 + free preview), `/llms.txt`, `/for-ai-agents.md`, `/openapi.json`, `/api/v1/catalog|preview|sample|pricing|stats|referral-program`, `/robots.txt`, `/sitemap.xml`, favicon.
 - ✅ Local stdio bridge (`quant-graveyard-mcp` → `dist/bridge.js`) built and tested end-to-end; standard MCP clients can pay through the bridge with `EVM_PRIVATE_KEY`.
-- ✅ 31 tests pass: KB validate + leak scan + search/prior-art/audit unit tests + free API + x402 HTTP E2E + MCP Streamable HTTP/SSE E2E + Bazaar MCP probe + stdio bridge E2E (mock facilitator; real `@x402/fetch` / `@x402/mcp` clients).
+- ✅ 34 tests pass: KB validate + leak scan + search/prior-art/audit unit tests + free API + x402 HTTP E2E + MCP Streamable HTTP/SSE E2E + Bazaar MCP probe + stdio bridge E2E (mock facilitator; real `@x402/fetch` / `@x402/mcp` clients).
 - ✅ README, `.env.example`, Dockerfile, Render/Fly configs, deploy runbook, content license, free sample + demo fallback.
 
 **Not done / owner-blocked:**

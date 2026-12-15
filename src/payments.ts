@@ -203,7 +203,7 @@ export async function createPaymentRuntime(cfg: AppConfig): Promise<PaymentRunti
             message: g
               ? `Pay $0.02 USDC via x402 to unlock the full playbook "${g.title}".`
               : "Pay $0.02 USDC via x402 to fetch the playbook; check /api/v1/catalog for valid ids.",
-            preview: g ? { id: g.id, title: g.title, one_liner: g.one_liner, tldr: g.tldr } : null,
+            preview: g ? { id: g.id, title: g.title, one_liner: g.one_liner, category: g.category } : null,
           },
         };
       },

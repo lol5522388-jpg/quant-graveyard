@@ -66,6 +66,38 @@ test("prior_art_check: unreadable idea → no direct match, not a fake verdict",
   assert.ok(p.next_experiment.suggested_gate.includes("OOS"));
 });
 
+test("prior_art_check: generic 'I want to trade' is not a confident negative", () => {
+  const p = doPriorArt("I want to trade");
+  assert.notEqual(p.verdict, "likely_already_tested_negative");
+  assert.notEqual(p.confidence, "high");
+  assert.equal(p.matches.length, 0);
+});
+
+test("prior_art_check: QQQ overnight gap mean reversion is not a high-confidence negative from a sweep card", () => {
+  const p = doPriorArt("QQQ overnight gap mean reversion", "QQQ", "1h");
+  assert.notEqual(p.verdict, "likely_already_tested_negative");
+});
+
+test("audit: n=40, verified track record, and 5-account stacking are flagged", () => {
+  const r = doAudit(
+    "Backtest of a 15m RSI mean-reversion strategy on ES futures, 2019-2026, costs included, stop 1 ATR, OOS 2024-2026, n=40 trades, risk 0.5% per trade, pre-registered.",
+  );
+  assert.ok(r.findings.some((f) => f.id === "small_sample"));
+  // All findings in the paid reading list must be real guide ids.
+  const ids = new Set(loadKB().kb.guides.map((g) => g.id));
+  for (const g of r.recommended_reading) assert.ok(ids.has(g), `unknown guide ref ${g}`);
+
+  const c = doAudit("My strategy has a verified track record and audited returns of 30%/year for 5 years. Entry on moving average cross, stop 1 ATR, costs included, OOS 2024-2026, risk 1% per trade.");
+  assert.ok(c.findings.some((f) => f.id === "unverified_track_record_claim"));
+  assert.notEqual(c.verdict, "plausible_verify_forward");
+
+  const p = doAudit("I will pass a 50k evaluation by risking 2% per trade on NQ ORB, trailing stop, target 2R, costs $4/RT, OOS 2023-2026, 5 accounts running the same strategy.");
+  assert.ok(p.findings.some((f) => f.id === "account_stacking"));
+  assert.ok(p.findings.some((f) => f.id === "risk_per_trade_elevated"));
+  assert.ok(p.findings.some((f) => f.id === "prop_math_unmodeled"));
+  assert.equal(p.verdict, "fix_before_risking_money");
+});
+
 test("audit: dangerous plan → stop_high_risk with must-fix and edge math", () => {
   const r = doAudit(
     "Buy NQ at 9:35 when RSI < 30; exit at 3pm; no stop; 62% win rate, 1:2 R:R; 2019-2026; costs $2.60/RT; OOS 2023-2026; risk 0.5% per trade.",

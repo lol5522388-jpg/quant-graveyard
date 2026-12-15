@@ -21,7 +21,7 @@
     "pretest": "npm run kb:compile && npm run build",
     "test": "node --test tests/quality.test.mjs tests/unit.test.mjs tests/api.test.mjs tests/teaser.test.mjs tests/e2e.test.mjs",
     "mock-facilitator": "node scripts/mock-facilitator.mjs",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/x402-smoke.mjs && node scripts/mcp-smoke.mjs && node scripts/bridge-smoke.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

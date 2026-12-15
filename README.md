@@ -128,6 +128,10 @@ PAYMENT_MODE=free npm run dev
 ```
 > Without the private content pack, `kb:compile` builds a **demo KB** from `content/public-sample.json` (1 card, 1 guide, 1 template). The full 30/11/7 pack lives in the private content repository and is injected via `KB_PATH` or `KB_JSON_B64`.
 
+### Ephemeral live demo (no host yet)
+
+`scripts/start-live.ps1` starts the API plus a public HTTPS tunnel (Cloudflare quick tunnel, with a Serveo SSH fallback when Cloudflare rate-limits), updates `PUBLIC_BASE_URL` in `.env`, and writes `live-url.txt` + `.live/pids.json`; `scripts/stop-live.ps1` stops both. The URL is **temporary** (no uptime guarantee; changes on restart) — use it for demos and payment tests only, **not** as the final URL for MCP Registry or x402 directories. For a real listing, deploy with the Docker/Render/Fly configs under a stable domain.
+
 ### Local x402 staging (Base Sepolia + mock facilitator)
 ```bash
 # terminal 1: mock facilitator (accepts any payment, moves no funds)

@@ -30,3 +30,15 @@ SPEC.md
 qa/
 # owner-specific leak patterns (account ids / private alpha ids) — never publish
 scripts/private-patterns.json
+
+# local live deployment (wallet keys, tunnel URL/logs, runtime data)
+.live/
+LIVE.md
+live-url.txt
+live*.log
+cf.*.log
+fac*.log
+srv*.log
+serveo*.log
+mcppub*.log
+release-notes.tmp.md

@@ -35,6 +35,9 @@ $old = $null
 if (Test-Path $pidFile) {
   try { $old = Get-Content $pidFile -Raw | ConvertFrom-Json } catch { }
 }
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -match 'dist[\\/]index\.js' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 function Stop-Old {
   if ($old) {

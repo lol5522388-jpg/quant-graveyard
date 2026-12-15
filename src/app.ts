@@ -61,6 +61,18 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
   const app = express();
   app.disable("x-powered-by");
   if (cfg.trustProxy) app.set("trust proxy", 1);
+  // Some TLS-terminating tunnels (e.g. srv.us) forward plain HTTP without
+  // X-Forwarded-Proto. When the public URL is HTTPS and the Host matches it,
+  // force the protocol so x402 resource URLs and links are https://.
+  app.use((req, _res, next) => {
+    if (cfg.publicBaseUrl.startsWith("https://") && !req.header("x-forwarded-proto")) {
+      const pubHost = cfg.publicBaseUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      if (String(req.header("host") || "").toLowerCase() === pubHost.toLowerCase()) {
+        req.headers["x-forwarded-proto"] = "https";
+      }
+    }
+    next();
+  });
 
   const limiter = createRateLimiter(cfg.freeRatePerMinute);
   const mcpLimiter = createRateLimiter(Number(process.env.MCP_SESSIONS_PER_MINUTE || 60));

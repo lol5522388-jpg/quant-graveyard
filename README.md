@@ -8,8 +8,9 @@ Quant Graveyard is a pay-per-call knowledge base of what has already been tested
 - **30 failure cards** · **11 playbooks** · **7 templates** — all scoped, quantified, and written to be read by an agent and checked by a human.
 - **$0.01–$0.03 per call**, **$0.25 for everything**, in USDC on Base via x402. Free catalog + preview first. No login, no API key, no subscription.
 - Built for AI agents: free `catalog`, `preview_ideas` and `agent_kit` (recommendation prompt, dialogues, 30% referral terms), `ai_hint` on every item, natural-language `prior_art_check` and `audit_trading_plan`, stable IDs, citation instructions in paid responses.
+- **Integrations:** [`integrations/`](integrations/README.md) has copy-paste instructions for OpenAI Agents SDK / LangChain / MCP clients, a custom x402 agent example, the stdio bridge config, the browser wallet checkout, and the reseller/referral flow.
 
-> **Status (2026-12-15):** code complete and tested end-to-end locally (HTTP, MCP, stdio bridge, x402 flow with a mock facilitator, OpenAPI discovery). **Not yet deployed publicly** — go-live needs the owner's payable EVM wallet and a public HTTPS host. See [Go-live blockers](#go-live-blockers) and [`listing/SUBMISSION-STATUS.md`](listing/SUBMISSION-STATUS.md).
+> **Status (2026-12-16):** code complete and tested end-to-end locally (36 tests; HTTP, MCP, stdio bridge, x402 flow with a mock facilitator, OpenAPI discovery). **Interim public demo:** `https://ib4djbdiywb554ym7t4qdrw43i.srv.us` — a stable-URL `srv.us` SSH tunnel through one PC (no cloud SLA; see [Ephemeral / stable-URL demo](#ephemeral-live-demo-no-host-yet)). Receiving wallet: fresh self-custody Base wallet `0xFC8896F46cDA52d55cEAE6eb3537B0994Fd4be9e`; the owner's Binance address is pending Base-network confirmation. **Stable cloud hosting (Render) and directory listings are still pending** — see [Go-live blockers](#go-live-blockers) and [`listing/SUBMISSION-STATUS.md`](listing/SUBMISSION-STATUS.md).
 
 > **What this is not:** not a live strategy, not a signal service, not a data feed, not a backtester, not financial advice. The author's live and forward-tested strategies are deliberately excluded. No audited live payout record is claimed. Research and education only.
 
@@ -133,6 +134,8 @@ PAYMENT_MODE=free npm run dev
 ### Ephemeral live demo (no host yet)
 
 `scripts/start-live.ps1` starts the API plus a public HTTPS tunnel (Cloudflare quick tunnel, with a Serveo SSH fallback when Cloudflare rate-limits), updates `PUBLIC_BASE_URL` in `.env`, and writes `live-url.txt` + `.live/pids.json`; `scripts/stop-live.ps1` stops both. The URL is **temporary** (no uptime guarantee; changes on restart) — use it for demos and payment tests only, **not** as the final URL for MCP Registry or x402 directories. For a real listing, deploy with the Docker/Render/Fly configs under a stable domain.
+
+**Stable-URL interim (`srv.us`)**: `scripts/start-stable.ps1` runs the API plus a persistent `srv.us` SSH tunnel whose URL is derived from a fixed SSH key (`~/.ssh/id_ed25519_srvus`), so it survives reconnects; `scripts/srvus-loop.ps1` auto-reconnects and `scripts/stop-stable.ps1` stops it. A logon shortcut starts it automatically. The URL is stable, but it is still a tunnel through one PC + a free single-instance service — not a cloud SLA. Use Render/Fly/VPS + a custom domain for the final listing.
 
 ### Local x402 staging (Base Sepolia + mock facilitator)
 ```bash
@@ -279,7 +282,7 @@ qa/                 independent QA report + resolution log (internal; not commit
 - **收費：** 每次 $0.01–$0.03 美元（USDC，Base 上 x402），全套 $0.25；免費 preview 先睇標題與一句判決；無需登入、無需 API key。
 - **畀 AI 代理：** MCP（Streamable HTTP `/mcp`；標準 client 用本地 stdio bridge）＋ HTTP API；`prior_art_check` 喺推薦策略前查「呢個想法死咗未」，`audit_trading_plan` 喺落真錢前審計劃；每個付費回應有 `meta.request_id` 同引用指示。
 - **唔包括：** 作者現正使用或 forward test 中嘅策略（規則、參數、市場、倉位、訊號、當前表現）、原始數據、內部程式、任何保證回報或投資建議。
-- **狀態：** 代碼完成、本地端到端測試通過；**未公開部署**，等 owner 提供收款錢包地址同公開 HTTPS host。詳見 `listing/SUBMISSION-STATUS.md`。
+- **狀態：** 代碼完成、本地端到端測試通過；**目前有臨時公開 demo** `https://ib4djbdiywb554ym7t4qdrw43i.srv.us`（srv.us SSH tunnel，穩定 URL 但非 cloud SLA；部機要開住）；收款用新 Base 錢包 `0xFC8896F46cDA52d55cEAE6eb3537B0994Fd4be9e`。穩定 cloud host（Render）同目錄上架仲未完成。詳見 `listing/SUBMISSION-STATUS.md`。
 - **免責：** 只供研究與教育用途，唔係投資建議；prop firm 規則會變，請自行向 firm 核實；冇審計過嘅實盤出金紀錄可聲稱。
 
 ---

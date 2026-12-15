@@ -190,6 +190,8 @@ Copy `.env.example` to `.env` and fill it. Key variables:
 
 A `Dockerfile` and configs for Render and Fly are included. Full step-by-step: [`deploy/README.md`](deploy/README.md).
 
+When a Render API key is available (`RENDER_API_KEY` or `%LOCALAPPDATA%\quant-graveyard\render-api-key.txt`), `node scripts/deploy-render.mjs` creates/reuses the free Docker web service, uploads the full KB as a Render Secret File (`/etc/secrets/kb.json`, never in the repo), sets env vars, and waits for `/healthz`. Use `--dry-run` to inspect the payload. Render free services sleep after 15 idle minutes; add a keep-alive ping or upgrade later.
+
 ```bash
 docker build -t quant-graveyard .
 docker run --rm -p 4020:4020 --env-file .env quant-graveyard

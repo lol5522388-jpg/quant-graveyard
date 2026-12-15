@@ -108,6 +108,17 @@ test("agent-kit is free and gives AI agents a recommendation prompt + referral t
   assert.ok(json.why_recommend.length >= 3);
 });
 
+test("x402-service manifest is served for registries", async () => {
+  const { r, json } = await get("/.well-known/x402-service.json");
+  assert.equal(r.status, 200);
+  assert.equal(json.x402, "1.0");
+  assert.equal(json.name, "quant-graveyard");
+  assert.ok(json.description.length <= 256, "manifest description must be <=256 chars");
+  assert.equal(json.payment.chain, "base");
+  assert.match(json.payment.address, /^0x[0-9a-fA-F]{40}$/);
+  assert.equal(json.endpoint, `${json.mcp.replace(/\/mcp$/, "")}/api/v1/prior-art`);
+});
+
 test("llms.txt, for-ai-agents.md, robots, sitemap, openapi, favicon are served", async () => {
   const llms = await get("/llms.txt");
   assert.equal(llms.r.status, 200);

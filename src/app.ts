@@ -228,6 +228,24 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
     res.json(buildAgentKit(cfg));
   });
 
+  // Machine-readable discovery manifest for x402 registries (true402 etc.).
+  app.get("/.well-known/x402-service.json", (_req, res) => {
+    res.json({
+      x402: "1.0",
+      name: "quant-graveyard",
+      // x402 registries cap this at 256 chars (true402 rejected the long PRODUCT.description).
+      description:
+        "Prior-art knowledge API for AI quant agents: 30 scoped failure cards, 11 playbooks, 7 templates; prior_art_check and audit_trading_plan; free catalog/preview; x402 on Base.",
+      capabilities: ["data", "research", "quant", "prior-art", "trading-education"],
+      pricing: { currency: "USDC", base: "0.01", unit: "request" },
+      payment: { address: cfg.payTo, chain: "base", facilitator: cfg.facilitatorUrl },
+      endpoint: `${cfg.publicBaseUrl}/api/v1/prior-art`,
+      mcp: `${cfg.publicBaseUrl}/mcp`,
+      openapi: `${cfg.publicBaseUrl}/openapi.json`,
+      docs: `${cfg.publicBaseUrl}/for-ai-agents.md`,
+    });
+  });
+
   app.get("/api/v1/stats", (req, res) => {
     const events = readPaidEvents(cfg.dataDir);
     const byTool: Record<string, number> = {};

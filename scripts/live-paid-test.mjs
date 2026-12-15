@@ -8,11 +8,15 @@
 //
 // Reads:
 //   live-url.txt           -> public base URL (or QG_LIVE_URL env)
-//   .live/wallets.json     -> buyer private key (generated locally; gitignored)
+//   wallets.json           -> buyer/seller keys, kept OUTSIDE OneDrive:
+//                             Windows: %LOCALAPPDATA%\quant-graveyard\wallets.json
+//                             other:   ~/.quant-graveyard/wallets.json
+//                             (override with QG_WALLET_FILE)
 //   .env                   -> PAY_TO_ADDRESS (for the balance delta)
 // Never prints private keys. If the buyer is unfunded it reports the facilitator error.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { privateKeyToAccount } from "viem/accounts";
@@ -36,7 +40,16 @@ function readEnv(file) {
 }
 
 const env = readEnv(path.join(ROOT, ".env"));
-const wallets = JSON.parse(fs.readFileSync(path.join(ROOT, ".live", "wallets.json"), "utf8"));
+const walletFile =
+  process.env.QG_WALLET_FILE ||
+  (process.platform === "win32"
+    ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "quant-graveyard", "wallets.json")
+    : path.join(os.homedir(), ".quant-graveyard", "wallets.json"));
+if (!fs.existsSync(walletFile)) {
+  console.error(`Wallet file not found: ${walletFile}\nSet QG_WALLET_FILE or create it (seller/buyer keys).`);
+  process.exit(1);
+}
+const wallets = JSON.parse(fs.readFileSync(walletFile, "utf8"));
 const buyer = privateKeyToAccount(wallets.buyer.privateKey);
 const payTo = getAddress(env.PAY_TO_ADDRESS || wallets.seller.address);
 const base = (process.env.QG_LIVE_URL || (fs.existsSync(path.join(ROOT, "live-url.txt")) ? fs.readFileSync(path.join(ROOT, "live-url.txt"), "utf8").trim() : "")).replace(/\/+$/, "");

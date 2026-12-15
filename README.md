@@ -222,7 +222,7 @@ tests/              node:test suites (quality, unit, API, E2E)
 deploy/             Docker + Render + Fly + deploy guide
 growth/             positioning, landing copy, AI-agent distribution playbook, launch posts
 listing/            submission kits (MCP Registry, x402scan, Bazaar/Agentic Market, directories, awesome lists)
-qa/                 independent QA report (internal)
+qa/                 independent QA report + resolution log (internal; not committed to the public repo)
 ```
 
 ---

@@ -14,6 +14,7 @@
 - ✅ Local stdio bridge (`quant-graveyard-mcp` → `dist/bridge.js`) built and tested end-to-end; standard MCP clients can pay through the bridge with `EVM_PRIVATE_KEY`.
 - ✅ 35 tests pass: KB validate + leak scan + search/prior-art/audit unit tests + free API + x402 HTTP E2E + MCP Streamable HTTP/SSE E2E + Bazaar MCP probe + stdio bridge E2E (mock facilitator; real `@x402/fetch` / `@x402/mcp` clients).
 - ✅ README, `.env.example`, Dockerfile, Render/Fly configs, deploy runbook, content license, free sample + demo fallback.
+- ✅ Public GitHub repo created and pushed: https://github.com/lol5522388-jpg/quant-graveyard (code, docs, landing, free sample, listing kit; private KB excluded). Release `v1.0.0` tagged. GitHub is NOT a working pay-per-call endpoint; the live API still needs B1/B2.
 
 **Not done / owner-blocked:**
 - ❌ Public HTTPS host + domain (B1), Base wallet + USDC (B2), contact email, GitHub publish (B3/CDP optional).

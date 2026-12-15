@@ -1,0 +1,44 @@
+# Render Blueprint — Quant Graveyard (Docker web service)
+# 1. Push this repo to GitHub (public or private) and connect it in Render.
+# 2. Render reads this file; fill the `sync: false` values in the dashboard.
+# 3. After the first deploy, set PUBLIC_BASE_URL to the real https:// URL and redeploy.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: quant-graveyard
+    runtime: docker
+    plan: starter # free tier sleeps; use starter (or higher) for a responsive paid API
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4020"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /app/data
+      - key: PAYMENT_MODE
+        value: x402
+      - key: PAYMENT_NETWORK
+        value: eip155:8453 # Base mainnet (use eip155:84532 + x402.org for staging)
+      - key: FACILITATOR_URL
+        value: https://facilitator.payai.network
+      - key: PAY_TO_ADDRESS
+        sync: false # required: your Base wallet address
+      - key: PUBLIC_BASE_URL
+        sync: false # required: https://<your-render-service>.onrender.com or custom domain
+      - key: CONTACT_EMAIL
+        sync: false # recommended for listings / OpenAPI contact
+      - key: KB_JSON_B64
+        sync: false # base64 of the full content/kb.json (private pack); omit only for demo mode
+      - key: ADMIN_TOKEN
+        sync: false # optional
+    # Optional persistent disk for paid-event logs / referral attribution:
+    # disk:
+    #   name: qg-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

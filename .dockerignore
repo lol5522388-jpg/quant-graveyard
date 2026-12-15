@@ -1,0 +1,27 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+tmp-data
+qa
+growth
+listing
+tests
+SPEC.md
+*.log
+fac.log
+fac.err
+srv.log
+srv.err
+smoke-out.log
+smoke-err.log
+
+# Keep content/public-sample.json and optional content/kb.json; exclude raw private sources.
+content/cards
+content/guides
+content/templates
+content/aliases.json

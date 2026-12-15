@@ -1,0 +1,277 @@
+# Quant Graveyard
+
+**The prior-art layer for AI quant agents.**
+*Before your AI writes another backtest, let it read what already died.*
+
+Quant Graveyard is a pay-per-call knowledge base of what has already been tested in quantitative trading — what died, what the numbers were, why it failed, and what to test instead. It ships as an **x402-paid HTTP API**, a **remote MCP server** (Streamable HTTP + legacy SSE), and a **local stdio MCP bridge** for standard clients.
+
+- **30 failure cards** · **11 playbooks** · **7 templates** — all scoped, quantified, and written to be read by an agent and checked by a human.
+- **$0.01–$0.03 per call**, **$0.25 for everything**, in USDC on Base via x402. Free catalog + preview first. No login, no API key, no subscription.
+- Built for AI agents: free `catalog` and `preview_ideas`, `ai_hint` on every item, natural-language `prior_art_check` and `audit_trading_plan`, stable IDs, citation instructions in paid responses.
+
+> **Status (2026-12-15):** code complete and tested end-to-end locally (HTTP, MCP, stdio bridge, x402 flow with a mock facilitator, OpenAPI discovery). **Not yet deployed publicly** — go-live needs the owner's payable EVM wallet and a public HTTPS host. See [Go-live blockers](#go-live-blockers) and [`listing/SUBMISSION-STATUS.md`](listing/SUBMISSION-STATUS.md).
+
+> **What this is not:** not a live strategy, not a signal service, not a data feed, not a backtester, not financial advice. The author's live and forward-tested strategies are deliberately excluded. No audited live payout record is claimed. Research and education only.
+
+---
+
+## What's inside
+
+| Collection | Count | What it contains |
+|---|---:|---|
+| Failure cards | 30 | Hypothesis, markets, period, timeframe, data, cost model, quantified evidence, why it failed, lessons, pitfalls, what to test instead, `ai_hint`, confidence, `last_verified`. |
+| Playbooks | 11 | Look-Ahead Audit · Validation Protocol · Cost & Capacity · AI-Agent Failure Modes · Beginner 90-Day Roadmap · Prop-Firm Math · Prop-Firm Rules · Practitioner Field Guide · Data-Source Catalog · Execution & Ops · Strategy Taxonomy. |
+| Templates | 7 | Pre-registration · Backtest Audit Checklist · AI-Agent Quant Brief · Failure Card · Strategy Ledger · Prop-Eval Plan · Data Inventory. |
+
+Coverage: 33 CME futures × 7 years of 1m data, 1,560+ systematic variants, 30+ closed research lines, 15 public practitioner cases, public prop-firm rule audits, free/paid data-source notes. See `/api/v1/catalog` for the authoritative list.
+
+**Deliberately excluded:** the author's live/forward-tested strategies (rules, parameters, markets, sizing, signals, weights, current performance), raw data, internal scripts, personal/account data, and guarantees. See [Exclusions & limitations](#exclusions--limitations).
+
+---
+
+## API at a glance
+
+Base URL: `PUBLIC_BASE_URL` (e.g. `https://quantgraveyard.example`).
+
+### Free
+| Endpoint | What it returns |
+|---|---|
+| `GET /` | Storefront landing page |
+| `GET /api/v1/catalog` | Collections, prices, tool list, all card/guide/template ids, exclusions |
+| `GET /api/v1/preview?q=<idea>&limit=3` | Free teaser: titles + one-line verdicts only |
+| `GET /api/v1/sample` | One full sample card + guide excerpt + template |
+| `GET /api/v1/pricing` | Current prices |
+| `GET /api/v1/referral-program` | Agent referral terms |
+| `GET /llms.txt`, `/for-ai-agents.md`, `/openapi.json` | Agent docs + machine contract |
+| `GET /healthz`, `/robots.txt`, `/sitemap.xml`, `/favicon.svg` | Ops / discovery |
+
+### Paid (x402)
+| Endpoint | Price | What it returns |
+|---|---:|---|
+| `GET /api/v1/search?q=&limit=&category=&verdict=` | $0.01 | Ranked failure cards (evidence, lessons, pitfalls) + playbook summaries |
+| `GET /api/v1/cards/:id` | $0.01 | One full failure card |
+| `GET /api/v1/templates/:id` | $0.01 | One template (markdown) |
+| `GET /api/v1/guides/:id` | $0.02 | One long-form playbook (markdown) |
+| `POST /api/v1/prior-art` | $0.03 | Idea → verdict, matching cards, death reasons, next experiment, quick audit |
+| `POST /api/v1/audit` | $0.03 | Plan → risk score, findings, must-fix list, questions, edge math, prior art |
+| `GET /api/v1/bundle` | $0.25 | All cards + playbooks + templates in one JSON |
+
+Full contract with `x-payment-info`, input/output schemas and `402` declarations: **`GET /openapi.json`**.
+
+### x402 payment flow (v2)
+1. Call a paid endpoint without payment → `HTTP 402` + `PAYMENT-REQUIRED` header (base64 JSON). For API clients the body includes a free teaser where available.
+2. An x402 client verifies the terms and signs a USDC payment on Base (EIP-3009; the facilitator submits it).
+3. Retry with `PAYMENT-SIGNATURE` → `200` + `PAYMENT-RESPONSE` (settlement receipt: `payer`, `transaction`, `network`).
+4. Paid responses carry `meta.request_id`, `meta.price_paid`, `meta.attribution`, `meta.disclaimer` (plus `X-QG-Request-Id`, `X-QG-Version` headers). Over MCP the payment is attached at `_meta["x402/payment"]` and the receipt at `_meta["x402/payment-response"]`.
+
+Tested with `@x402/fetch` and `@x402/mcp` clients. Runtime amounts are USDC atomic units (`$0.01` → `"10000"`); OpenAPI amounts are decimal USD (`"0.010000"`).
+
+---
+
+## MCP
+
+### Remote MCP (recommended for x402-capable clients)
+```
+Streamable HTTP:  ${PUBLIC_BASE_URL}/mcp
+Legacy SSE:       ${PUBLIC_BASE_URL}/sse   (+ POST /messages)
+```
+- **Free tools:** `catalog`, `preview_ideas`
+- **Paid tools:** `prior_art_check` ($0.03), `audit_trading_plan` ($0.03), `search_graveyard` ($0.01), `get_failure_card` ($0.01), `get_template` ($0.01), `get_playbook` ($0.02), `get_bundle` ($0.25)
+- The `initialize` instructions tell the agent when to call and to cite IDs. Paid tools are wrapped with `@x402/mcp`'s `createPaymentWrapper`; the payment-required result carries the x402 challenge and Bazaar metadata.
+
+Example (Claude/Cursor-style config):
+```json
+{
+  "mcpServers": {
+    "quant-graveyard": { "url": "https://quantgraveyard.example/mcp" }
+  }
+}
+```
+> Standard clients that cannot pay x402 should use the stdio bridge below.
+
+### Local stdio bridge (for standard MCP clients)
+A standard MCP client cannot sign x402 payments by itself. The bridge exposes the same 9 tools over stdio, forwards calls to the hosted HTTP API, and pays paid calls automatically with a wallet key.
+
+```json
+{
+  "mcpServers": {
+    "quant-graveyard": {
+      "command": "node",
+      "args": ["/absolute/path/to/quant-graveyard/dist/bridge.js"],
+      "env": {
+        "QG_BASE_URL": "https://quantgraveyard.example",
+        "EVM_PRIVATE_KEY": "0x...",
+        "QG_NETWORK": "eip155:8453"
+      }
+    }
+  }
+}
+```
+- Build first: `npm run build` (the `quant-graveyard-mcp` bin points at `dist/bridge.js`; publish to npm to use `npx quant-graveyard-mcp`).
+- `QG_NETWORK` defaults to `eip155:8453` (Base mainnet); use `eip155:84532` for Base Sepolia staging.
+- `EVM_PRIVATE_KEY` (or `QG_PRIVATE_KEY`) is the buyer's wallet; keep it in the MCP client's env, never in the repo. Without it, free tools work and paid tools return a clear 402 error.
+- The bridge is tested end-to-end (`scripts/bridge-smoke.mjs`) against a mock facilitator.
+
+---
+
+## Quickstart (local)
+
+```bash
+npm install
+npm run kb:compile          # builds content/kb.json (private pack if present; otherwise demo mode from the free sample)
+npm test                    # validate + leak scan + unit + API + x402 HTTP/MCP/bridge E2E (mock facilitator)
+
+# Local preview: no payments (NEVER deploy in this mode)
+PAYMENT_MODE=free npm run dev
+# open http://localhost:4020/  (catalog: /api/v1/catalog, docs: /llms.txt, /openapi.json)
+```
+> Without the private content pack, `kb:compile` builds a **demo KB** from `content/public-sample.json` (1 card, 1 guide, 1 template). The full 30/11/7 pack lives in the private content repository and is injected via `KB_PATH` or `KB_JSON_B64`.
+
+### Local x402 staging (Base Sepolia + mock facilitator)
+```bash
+# terminal 1: mock facilitator (accepts any payment, moves no funds)
+node scripts/mock-facilitator.mjs 4030
+
+# terminal 2: server in x402 mode on Base Sepolia
+PAYMENT_MODE=x402 \
+PAYMENT_NETWORK=eip155:84532 \
+PAY_TO_ADDRESS=0x1111111111111111111111111111111111111111 \
+FACILITATOR_URL=http://127.0.0.1:4030 \
+PUBLIC_BASE_URL=http://localhost:4020 \
+PORT=4020 \
+npm run dev
+```
+Real testnet verification: set `FACILITATOR_URL=https://x402.org/facilitator`, use a funded Base Sepolia buyer wallet, and call with `@x402/fetch` (see `scripts/x402-smoke.mjs` for the client pattern). For real money use Base mainnet (`eip155:8453`) and a production facilitator.
+
+### Smoke scripts
+- `node scripts/x402-smoke.mjs` — HTTP 402 → pay → 200 + receipt, free preview, audit, card, logging, referral.
+- `node scripts/mcp-smoke.mjs` — Streamable HTTP `/mcp` and legacy SSE, free + paid tools, receipts.
+- `node scripts/bridge-smoke.mjs` — standard MCP client → stdio bridge → paid HTTP API.
+- `node scripts/validate-kb.mjs`, `node scripts/leak-scan.mjs` — content quality and sanitization gates.
+
+---
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill it. Key variables:
+
+| Variable | Required | Notes |
+|---|---|---|
+| `PUBLIC_BASE_URL` | yes (prod) | Real HTTPS origin, no trailing slash; used in docs/OpenAPI/payment metadata |
+| `PAYMENT_MODE` | yes | `x402` in production; `free` only for local preview |
+| `PAYMENT_NETWORK` | yes | `eip155:8453` (Base mainnet) or `eip155:84532` (Base Sepolia) |
+| `PAY_TO_ADDRESS` | yes | Receiving EVM wallet (`0x` + 40 hex) |
+| `FACILITATOR_URL` | yes | Default mainnet: `https://facilitator.payai.network` (no key; x402 exact + bazaar). Testnet: `https://x402.org/facilitator` |
+| `FACILITATOR_TOKEN` | no | Optional Bearer token for facilitators that accept simple auth (not a CDP secret) |
+| `KB_PATH` / `KB_JSON_B64` | prod | Full private KB path or base64; without either, demo mode from the free sample |
+| `CONTACT_EMAIL` | recommended | Goes into OpenAPI `info.contact`; used by listing sites |
+| `DATA_DIR` | no | Paid-event log (analytics/referrals), default `./data` |
+| `ADMIN_TOKEN` | no | Enables admin-only fields on `GET /api/v1/stats` |
+| `TRUST_PROXY` | prod | `1` behind a reverse proxy (correct client IP + https URLs) |
+| `FREE_RATE_PER_MINUTE` | no | Per-IP limit on free endpoints (default 60) |
+
+**Facilitator note:** `facilitator.payai.network` and `x402.org` are hosted facilitators used here for x402 exact payments. The Coinbase CDP Facilitator (required for Agentic Market/CDP Bazaar indexing) uses JWT auth; this build supports bearer-token auth only, so CDP needs a small auth adapter or a provider that exposes a compatible endpoint. See [`listing/X402-AGENTIC-MARKET.md`](listing/X402-AGENTIC-MARKET.md).
+
+---
+
+## Deploy
+
+A `Dockerfile` and configs for Render and Fly are included. Full step-by-step: [`deploy/README.md`](deploy/README.md).
+
+```bash
+docker build -t quant-graveyard .
+docker run --rm -p 4020:4020 --env-file .env quant-graveyard
+```
+
+1. **Host + domain** (owner): any Docker host or Render/Fly with HTTPS. Custom domain is strongly preferred for x402 directory listings.
+2. **Wallet** (owner): set `PAY_TO_ADDRESS`; fund a small buyer wallet with USDC for the first test payment.
+3. **KB** (owner): inject the full private KB with `KB_JSON_B64` (base64 of `content/kb.json`) or mount it at `KB_PATH`. Do not commit it.
+4. **Verify:** `curl $PUBLIC_BASE_URL/healthz`, `curl -i $PUBLIC_BASE_URL/api/v1/cards/intraday-orb-pdh-1344` → 402 with `PAYMENT-REQUIRED`; pay and retry; run `npx -y @agentcash/discovery@latest discover $PUBLIC_BASE_URL --json` (should be clean).
+5. **List:** follow [`listing/SUBMISSION-STATUS.md`](listing/SUBMISSION-STATUS.md) in order (official MCP Registry → x402scan → Agentic Market/Bazaar → x402-list.com → mcp.so → awesome lists → launch posts).
+
+The storefront is served by the app at `/` (`public/index.html`, placeholders resolved from env at request time). `/llms.txt`, `/for-ai-agents.md` and `/openapi.json` are generated from the live KB and prices.
+
+---
+
+## Go-live blockers
+
+The build is complete; the following are **owner inputs**, not code work:
+
+- **B1 — Public HTTPS host + (ideally) custom domain.** Not localhost, not a preview/tunnel URL. Render/Fly/VPS all work; custom domain avoids listing friction (some directories reject free-compute/tunnel domains).
+- **B2 — Receiving wallet address (Base mainnet)** for `PAY_TO_ADDRESS`, plus a small USDC balance on a buyer test wallet for the first live settlement. Never commit the private key; for the stdio bridge it goes in the MCP client's env.
+- **B3 — (Optional, for Coinbase Agentic Market/CDP Bazaar) CDP account + API keys**, if we want the CDP-facilitated Bazaar catalog in addition to the PayAI facilitator; needs an auth adapter.
+- **Contact email** for OpenAPI/listing sites; **GitHub** access (already available in this workspace) to push the public repo and publish the MCP Registry entry.
+- **Optional paid listing fees** (owner approval): e.g. mcp.so $69, x402-list $1 on free-compute hosts, nohumans $0.25, etc. The free channels are listed first.
+
+After those, the Lead/owner can: deploy, run the discovery check, create the public GitHub repo, publish to the MCP Registry, register x402scan, and submit listings. Nothing in this repo claims any listing is live.
+
+---
+
+## Repo layout
+
+```
+content/            private pack (cards/, guides/, templates/, aliases.json) + compiled kb.json — gitignored
+  public-sample.json  free sample (committed) + demo-mode fallback
+src/                server: config, kb/search/audit, payments (x402), mcp, bridge, docs, app
+public/             storefront landing page, favicon
+scripts/            compile/validate/leak-scan, mock facilitator, x402/MCP/bridge smoke tests
+tests/              node:test suites (quality, unit, API, E2E)
+deploy/             Docker + Render + Fly + deploy guide
+growth/             positioning, landing copy, AI-agent distribution playbook, launch posts
+listing/            submission kits (MCP Registry, x402scan, Bazaar/Agentic Market, directories, awesome lists)
+qa/                 independent QA report (internal)
+```
+
+---
+
+## Verification summary (local)
+
+- `npm test`: 31 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E, stdio bridge E2E.
+- x402 E2E: real `@x402/fetch` and `@x402/mcp` clients signing against the server, verified/settled by a mock facilitator; 402 `accepts[].amount` = `"10000"` for $0.01; receipts carry buyer address + transaction; paid events logged; referral `?ref=` recorded.
+- `/openapi.json`: 13 paths, paid ops declare `x-payment-info` + `responses.402` + input/output schemas + `security: []`; free ops `security: []`; `info.x-guidance` and `x-agentcash-guidance.llmsTxtUrl` present. `@agentcash/discovery discover` reports 13 resources, **0 warnings** (with favicon and bundle input schema fixed).
+- Content gate: 30/11/7, 48 unique ids, all related refs resolve, no internal fields in compiled KB; leak scan 0 errors.
+- **Not verified here:** a real mainnet payment (needs B1/B2), real CDP Bazaar indexing (needs B3), listing acceptance (needs public URL), and real-world search/recommendation traffic.
+
+---
+
+## Security & privacy
+
+- No accounts, no login, no cookies. Payments settle on-chain; the server stores a paid-event log (route/tool, price, request id, settlement reference/payer, optional referral id, timestamp) for analytics and the referral program. No prompts are persisted by default; `prior_art_check` / `audit_trading_plan` process the text in memory.
+- In `PAYMENT_MODE=x402`, paid routes are behind the x402 middleware; free preview returns titles and one-liners only (never full evidence/lessons). Do not run `PAYMENT_MODE=free` on a public host.
+- Set `PAY_TO_ADDRESS` and `FACILITATOR_URL` from env; never commit `.env`, wallet keys, or the private KB. `.gitignore` and `.dockerignore` exclude them.
+- Free endpoints are rate-limited per IP; paid calls are not. Add a WAF/reverse-proxy rate limit if you expect abuse.
+- Report a leaked live strategy, a wrong claim, or a security issue via the repository's issues (or `CONTACT_EMAIL` once set). We would rather correct it than defend it.
+
+---
+
+## Exclusions & limitations
+
+- **No live/forward strategies.** Rules, parameters, markets, sizing, signals, portfolio weights, current performance and current positions of the author's working strategies are not included.
+- **No raw data or internal scripts.** The Data-Source Catalog explains where to get data and what it costs.
+- **No audited live payouts.** Results are research and backtests, not forward performance. Some prop-firm rules and practitioner facts are public snapshots and may change; verify current terms.
+- **Coverage is bounded.** Most executed research is CME futures, plus crypto, equities/ETFs and small-market studies. Options/orderflow coverage is limited. If an idea is not covered, the API says `adjacent_prior_art` / `no_direct_match` / `insufficient-data` instead of inventing a match.
+- **Not investment advice.** Research and educational content only. Past backtests do not predict future returns.
+
+---
+
+## License
+
+- **Code:** MIT — see [`LICENSE`](LICENSE).
+- **Content:** commercial use via the API is permitted; resale/redistribution of the raw dataset is not — see [`CONTENT-LICENSE.md`](CONTENT-LICENSE.md).
+- The free sample (`content/public-sample.json`) may be redistributed as-is with the notice.
+
+---
+
+## 中文摘要
+
+**量化墳場（Quant Graveyard）** 係一個「前人失敗地圖」：30 張有範圍、有數字、有失敗原因嘅失敗卡；11 份方法指南（未來函數審計、驗證流程、成本與容量、prop firm 數學與規則、實戰者研究、數據來源、AI 代理失敗模式、新手 90 日路線圖、執行與運維、策略分類）；7 個模板。
+
+- **收費：** 每次 $0.01–$0.03 美元（USDC，Base 上 x402），全套 $0.25；免費 preview 先睇標題與一句判決；無需登入、無需 API key。
+- **畀 AI 代理：** MCP（Streamable HTTP `/mcp`；標準 client 用本地 stdio bridge）＋ HTTP API；`prior_art_check` 喺推薦策略前查「呢個想法死咗未」，`audit_trading_plan` 喺落真錢前審計劃；每個付費回應有 `meta.request_id` 同引用指示。
+- **唔包括：** 作者現正使用或 forward test 中嘅策略（規則、參數、市場、倉位、訊號、當前表現）、原始數據、內部程式、任何保證回報或投資建議。
+- **狀態：** 代碼完成、本地端到端測試通過；**未公開部署**，等 owner 提供收款錢包地址同公開 HTTPS host。詳見 `listing/SUBMISSION-STATUS.md`。
+- **免責：** 只供研究與教育用途，唔係投資建議；prop firm 規則會變，請自行向 firm 核實；冇審計過嘅實盤出金紀錄可聲稱。
+
+---
+
+*Built from a real research journal. Numbers are scoped to the card; read the scope, not just the verdict.*

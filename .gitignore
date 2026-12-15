@@ -1,0 +1,32 @@
+# dependencies / build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# secrets & runtime data
+.env
+.env.*
+!.env.example
+data/
+tmp-data/
+*.log
+fac.log
+fac.err
+srv.log
+srv.err
+smoke-out.log
+smoke-err.log
+
+# private content pack (never publish the paid dataset)
+content/kb.json
+content/cards/
+content/guides/
+content/templates/
+content/aliases.json
+# NOTE: content/public-sample.json IS committed (free sample for evaluation).
+!content/public-sample.json
+# internal build spec
+SPEC.md
+qa/
+# owner-specific leak patterns (account ids / private alpha ids) — never publish
+scripts/private-patterns.json

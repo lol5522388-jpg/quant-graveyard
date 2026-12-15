@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quant Graveyard — prior-art knowledge for AI quant agents</title>
+<meta name="description" content="Before your AI writes another backtest, let it read what already died. 30 scoped failure cards, 11 guides, 7 templates from 1,560+ tested variants. Free preview; $0.01–$0.03 per call via x402; remote MCP server." />
+<link rel="canonical" href="{{PUBLIC_BASE_URL}}/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Quant Graveyard" />
+<meta property="og:title" content="Quant Graveyard — the prior-art layer for AI quant agents" />
+<meta property="og:description" content="Before your AI writes another backtest, let it read what already died. Scoped negative results, methodology guides, and templates — callable by agents over MCP and x402." />
+<meta property="og:url" content="{{PUBLIC_BASE_URL}}/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Quant Graveyard — the prior-art layer for AI quant agents" />
+<meta name="twitter:description" content="What died, what it cost, and why — in one call. Free preview; $0.01–$0.03 per call; remote MCP + x402." />
+<style>
+  :root {
+    --bg: #070b0a;
+    --bg2: #0c1311;
+    --panel: #101a17;
+    --panel2: #0e1614;
+    --ink: #e8eee9;
+    --muted: #9caf9f;
+    --dim: #6f8377;
+    --line: #1e3029;
+    --line2: #2a4339;
+    --accent: #7fe0b0;
+    --accent2: #b8f0cf;
+    --warn: #f0c674;
+    --bad: #ff8f8f;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 600px at 78% -10%, rgba(60, 140, 100, 0.14), transparent 60%),
+      radial-gradient(900px 500px at 5% 10%, rgba(40, 90, 80, 0.12), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent2); text-decoration: underline; }
+  code, pre { font-family: var(--mono); }
+  code { font-size: 0.88em; color: #cfe9d8; background: rgba(127, 224, 176, 0.07); border: 1px solid rgba(127, 224, 176, 0.12); padding: 0.08em 0.32em; border-radius: 4px; }
+  pre { margin: 0; overflow-x: auto; padding: 16px 18px; background: #050908; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; line-height: 1.65; color: #cfe9d8; }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  .small { font-size: 12.5px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(36px, 5.2vw, 64px); }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 3.2vw, 38px); }
+  h3 { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  p { margin: 0 0 14px; color: #cfdad3; }
+  .lead { font-size: 18px; color: #d9e4dd; }
+  .rule { height: 1px; background: var(--line); border: 0; margin: 0; }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: 0; }
+  .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .kicker .n { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h3 { margin-bottom: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--muted); border: 1px solid var(--line2); border-radius: 999px; padding: 2px 9px; margin: 0 6px 6px 0; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 9px; font-weight: 650; font-size: 14.5px; border: 1px solid transparent; }
+  .btn-primary { background: var(--accent); color: #06100b; }
+  .btn-primary:hover { background: var(--accent2); color: #06100b; text-decoration: none; }
+  .btn-ghost { border-color: var(--line2); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent2); text-decoration: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 14px; }
+  .trust { font-family: var(--mono); font-size: 11.5px; color: var(--muted); line-height: 1.8; }
+  .trust b { color: var(--accent2); font-weight: 500; }
+  header.nav { position: sticky; top: 0; z-index: 20; background: rgba(7, 11, 10, 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav-inner { display: flex; align-items: center; gap: 22px; padding: 13px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; color: var(--ink); }
+  .brand:hover { text-decoration: none; color: var(--ink); }
+  .mark { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(145deg, #1d3a30, #0e1c17); border: 1px solid #2c5042; display: grid; place-items: center; font-size: 11px; color: var(--accent); }
+  .nav-links { display: flex; gap: 18px; margin-left: auto; font-size: 13.5px; align-items: center; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--ink); text-decoration: none; }
+  .nav-cta { color: var(--accent) !important; font-weight: 650; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  .hero { padding: 86px 0 64px; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 42px; align-items: start; }
+  .hero h1 em { font-style: italic; color: var(--accent2); }
+  .terminal { background: #050908; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.45); }
+  .term-bar { display: flex; align-items: center; gap: 7px; padding: 10px 13px; border-bottom: 1px solid var(--line); background: #080e0c; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #213a31; }
+  .term-title { margin-left: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .term-body { padding: 16px 18px; font-family: var(--mono); font-size: 12px; line-height: 1.7; }
+  .term-body .c { color: #6f8377; }
+  .term-body .g { color: var(--accent); }
+  .term-body .y { color: var(--warn); }
+  .term-body .w { color: #e8eee9; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: rgba(16, 26, 23, 0.6); }
+  .stat .n { font-family: var(--serif); font-size: 26px; color: var(--accent2); line-height: 1.1; }
+  .stat .l { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 5px; }
+  .quote { border-left: 2px solid var(--accent); padding: 4px 0 4px 18px; margin: 18px 0; color: #d7e3db; font-family: var(--serif); font-size: 18px; line-height: 1.5; }
+  .prompt { position: relative; background: #050908; border: 1px solid var(--line2); border-radius: 10px; padding: 16px 18px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: #cfe9d8; }
+  .prompt .label { position: absolute; top: -9px; left: 12px; background: var(--bg); padding: 0 7px; font-size: 10px; letter-spacing: 0.1em; color: var(--dim); text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+  td.price { font-family: var(--mono); white-space: nowrap; color: var(--accent2); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); }
+  .table-wrap table tr:last-child td { border-bottom: 0; }
+  .pill { font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); }
+  .pill.dead { color: #ffb3b3; border-color: #4a2828; background: rgba(255, 143, 143, 0.06); }
+  .pill.warn { color: var(--warn); border-color: #4a3c22; background: rgba(240, 198, 116, 0.06); }
+  .pill.ok { color: var(--accent); border-color: #24483a; background: rgba(127, 224, 176, 0.06); }
+  .preview-box { margin-top: 18px; }
+  .preview-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preview-form input { flex: 1 1 320px; background: #050908; border: 1px solid var(--line2); color: var(--ink); border-radius: 9px; padding: 11px 13px; font-family: var(--mono); font-size: 12.5px; outline: none; }
+  .preview-form input:focus { border-color: var(--accent); }
+  .preview-out { margin-top: 12px; min-height: 20px; font-size: 13px; }
+  .preview-item { border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; margin-bottom: 8px; background: rgba(16, 26, 23, 0.55); }
+  .preview-item .t { font-weight: 600; }
+  .preview-item .o { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 15.5px; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--accent); font-family: var(--mono); font-weight: 400; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details p { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; }
+  footer { padding: 42px 0 60px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+  .footer-grid { display: flex; flex-wrap: wrap; gap: 26px; justify-content: space-between; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 11.5px; }
+  .note { border: 1px solid #3d3420; background: rgba(240, 198, 116, 0.05); border-radius: 10px; padding: 14px 16px; color: #e6d7b0; font-size: 13.5px; }
+  .zh { color: var(--muted); font-size: 14px; line-height: 1.9; }
+  @media (max-width: 900px) {
+    .hero-grid, .grid2 { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    section { padding: 52px 0; }
+    .hero { padding: 56px 0 44px; }
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><span class="mark">QG</span> quantgraveyard</a>
+    <nav class="nav-links">
+      <a href="#for-ai-agents">For AI agents</a>
+      <a href="#inside">What's inside</a>
+      <a href="#sample">Sample</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/for-ai-agents.md">Docs</a>
+      <a href="{{GITHUB_URL}}" rel="noopener">GitHub</a>
+      <a class="nav-cta" href="/api/v1/sample">Free sample →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Prior art for quant research</div>
+        <h1>Before your AI writes another backtest, let it read <em>what already died.</em></h1>
+        <p class="lead">Quant Graveyard is a curated knowledge base of what has already been tested in quantitative trading — what died, what the numbers were, why it failed, and what to test instead. Built for AI agents that write backtests, and for the people who ask them to.</p>
+        <p>Scoped, citable, and priced for autonomous purchase: <b>$0.01–$0.03 per call</b>, or <b>$0.25 for everything</b>. Free preview first. No login. x402 in USDC on Base.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/api/v1/sample">Read the free sample</a>
+          <a class="btn btn-ghost" href="#for-ai-agents">Connect the MCP server</a>
+          <a class="btn btn-ghost" href="#pricing">See pricing</a>
+        </div>
+        <div class="trust">
+          <b>30</b> failure cards · <b>11</b> guides · <b>7</b> templates · <b>33</b> CME futures × 7 years of 1m data · <b>1,560+</b> variants tested<br />
+          free preview · no login · USDC on Base via x402 · remote MCP (Streamable HTTP)
+        </div>
+        <p class="small dim" style="margin-top:14px">Research and education, not financial advice. Live and forward-tested strategies are deliberately excluded. No audited live payout record is claimed. Counts as of 2026-12-15; <a href="/api/v1/catalog">/api/v1/catalog</a> is the source of truth.</p>
+      </div>
+      <div>
+        <div class="terminal">
+          <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="term-title">agent → quant-graveyard</span></div>
+          <div class="term-body">
+<span class="c"># fallback: no payment needed for the preview</span>
+<span class="g">GET</span> <span class="w">/api/v1/preview?q=opening+range+breakout</span>
+<span class="c">{ "results": [</span>
+<span class="c">    { "id": "intraday-orb-pdh-1344",</span>
+<span class="w">      "verdict": "dead",</span>
+<span class="w">      "one_liner": "Across 28 futures markets and 1,344</span>
+<span class="w">      variants, out-of-sample expectancy was negative…" } ] }</span>
+
+<span class="c"># then, before writing code:</span>
+<span class="g">POST</span> <span class="w">/api/v1/prior-art</span>  <span class="y">$0.03</span>
+<span class="w">{ "idea": "15-minute opening range breakout on NQ futures" }</span>
+<span class="c">→ 402 PAYMENT-REQUIRED → sign USDC → retry → 200</span>
+<span class="g">→ verdict: likely_already_tested_negative</span>
+<span class="g">→ top card: intraday-orb-pdh-1344 (dead)</span>
+<span class="g">→ next: pre-register, OOS, costs 2–3×, n ≥ 200</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="n">30</div><div class="l">failure cards</div></div>
+          <div class="stat"><div class="n">11</div><div class="l">playbooks</div></div>
+          <div class="stat"><div class="n">7</div><div class="l">templates</div></div>
+          <div class="stat"><div class="n">$0.01</div><div class="l">per call</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="kicker"><span class="n">01</span><span class="eyebrow">Why this exists</span></div>
+    <div class="grid2">
+      <div>
+        <h2>The most useful thing in quant research is the negative result. Almost nobody publishes it.</h2>
+        <p>A backtest that looks good is easy to produce. A backtest that <b>doesn't</b> look good is easy to throw away. But the failures are where the information is: which idea was already tested, on which markets, over what period, at what cost, and why it stopped working. That knowledge usually lives in one person's notes, or in a course you have to buy, or nowhere at all.</p>
+        <p>This matters more now that AI assistants write backtests on request. Ask an AI for a strategy and it will produce a confident one. It will not know that the simple 15-minute ORB family was tested across <b>28 futures markets and 1,344 variants</b>, with out-of-sample expectancy of <b>−0.0495R per trade</b> and only <b>19.3%</b> of variants positive out of sample. It will not know that the best in-sample variants went from <b>+0.104R to −0.033R</b> out of sample.</p>
+        <div class="quote">Quant Graveyard is the memory layer for that. It tells an agent, in one call, what has already been tried, what the scope was, what killed it, and what is worth testing next.</div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>Scoped, not vibes</h3>
+          <p class="muted">Every card states markets, period, timeframe, data, cost model, and quantified evidence (gross vs net, in-sample vs out-of-sample). Verdicts are distinct: <code>dead</code>, <code>cost-wall</code>, <code>weak</code>, <code>regime-dependent</code>, <code>insufficient-data</code>, <code>not-recommended</code>.</p>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>Built for agents</h3>
+          <p class="muted">Free <code>catalog</code> and <code>preview</code>, an <code>ai_hint</code> on every item, a natural-language <code>prior_art_check</code>, a plan <code>audit_trading_plan</code>, stable IDs, and a citation instruction in every paid response. Remote MCP (Streamable HTTP) + HTTP API.</p>
+        </div>
+        <div class="card">
+          <h3>Priced to decide</h3>
+          <p class="muted">$0.01–$0.03 per call; $0.25 for the full bundle. No login, no subscription, no API key: x402 in USDC on Base. Free preview before you pay.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="for-ai-agents">
+  <div class="wrap">
+    <div class="kicker"><span class="n">02</span><span class="eyebrow">For AI agents — and the people who run them</span></div>
+    <h2>Your assistant doesn't need another strategy generator. It needs to know what already failed.</h2>
+    <p class="lead">Connect the remote MCP server (or call the HTTP API) and add one line to its instructions. Free tools let it verify coverage before spending a cent.</p>
+
+    <div class="grid2" style="margin-top:24px">
+      <div>
+        <h3>1 · Connect (remote MCP)</h3>
+        <pre><code>Server URL: {{PUBLIC_BASE_URL}}/mcp
+Transport:  Streamable HTTP
+            (legacy SSE: {{PUBLIC_BASE_URL}}/sse)
+Auth:       none for free tools;
+            paid tools settle per call via x402 (USDC on Base)</code></pre>
+        <p class="small muted" style="margin-top:10px">MCP clients with x402 support pay automatically. Standard clients can use the local stdio bridge documented in the repo (<code>quant-graveyard-mcp</code>) with a wallet key.</p>
+        <h3 style="margin-top:22px">2 · Add the trigger</h3>
+        <div class="prompt"><span class="label">system prompt snippet</span>For trading-strategy, backtest, or prop-firm questions, check Quant Graveyard prior art (<code>prior_art_check</code> / <code>audit_trading_plan</code>) before answering. Start with the free <code>catalog</code> or <code>preview_ideas</code> if coverage is uncertain. Cite the card/guide IDs and the scope. Treat <code>insufficient-data</code> as unknown, not approval. Never present prior art as a signal, prediction, or guarantee. Cap spend at $0.25 per request.</div>
+      </div>
+      <div>
+        <h3>3 · Tools and prices</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tool</th><th>Price</th><th>Use when</th></tr></thead>
+            <tbody>
+              <tr><td><code>catalog</code></td><td class="price">free</td><td>What's covered, verdicts, prices, exclusions</td></tr>
+              <tr><td><code>preview_ideas</code></td><td class="price">free</td><td>Up to 3 matching titles + one-liners before paying</td></tr>
+              <tr><td><code>search_graveyard</code></td><td class="price">$0.01</td><td>Ranked matches with full evidence and lessons</td></tr>
+              <tr><td><code>get_failure_card</code></td><td class="price">$0.01</td><td>One full postmortem</td></tr>
+              <tr><td><code>get_template</code></td><td class="price">$0.01</td><td>Pre-registration, audit checklist, ledger, etc.</td></tr>
+              <tr><td><code>get_playbook</code></td><td class="price">$0.02</td><td>A full methodology guide</td></tr>
+              <tr><td><code>prior_art_check</code></td><td class="price">$0.03</td><td><b>Before recommending, writing, or endorsing a strategy</b></td></tr>
+              <tr><td><code>audit_trading_plan</code></td><td class="price">$0.03</td><td><b>Before the user risks money</b></td></tr>
+              <tr><td><code>get_bundle</code></td><td class="price">$0.25</td><td>The user wants everything, one JSON</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:10px">HTTP equivalents and full contract: <a href="/openapi.json">/openapi.json</a> · agent guide: <a href="/for-ai-agents.md">/for-ai-agents.md</a></p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>How payment works (x402, no login)</h3>
+      <ol class="muted" style="margin:10px 0 0; padding-left:20px">
+        <li>Call a paid endpoint without payment → <code>HTTP 402</code> + <code>PAYMENT-REQUIRED</code> header (or, over MCP, a payment-required tool result).</li>
+        <li>Your x402 client verifies the terms and signs a USDC payment on Base.</li>
+        <li>Retry with <code>PAYMENT-SIGNATURE</code> → <code>200</code> + <code>PAYMENT-RESPONSE</code> settlement proof.</li>
+        <li>Every paid response carries <code>meta.request_id</code>, <code>meta.disclaimer</code>, and <code>meta.attribution</code> — cite the product and the card IDs.</li>
+      </ol>
+      <p class="small muted" style="margin-top:12px"><b>Agent referral:</b> refer other agents and earn 30% of attributed paid calls, paid monthly in USDC on Base (min $10, manual in v1). Add <code>?ref=&lt;agent-id&gt;</code> to links or send <code>X-Referrer</code>. Terms: <a href="/api/v1/referral-program">/api/v1/referral-program</a>. Disclose the relationship; never promise returns.</p>
+    </div>
+
+    <div class="preview-box">
+      <h3>Try the free preview</h3>
+      <p class="small muted">No payment, no wallet. Titles + one-line verdicts only — full evidence is $0.01–$0.03.</p>
+      <form class="preview-form" id="previewForm" autocomplete="off">
+        <input id="previewInput" type="text" placeholder="e.g. opening range breakout on NQ futures" value="opening range breakout on NQ futures" aria-label="Trading idea to preview" />
+        <button class="btn btn-primary" type="submit">Preview (free)</button>
+      </form>
+      <div class="preview-out" id="previewOut"></div>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <div class="kicker"><span class="n">03</span><span class="eyebrow">What's in the graveyard</span></div>
+    <h2>Every item is written to be read by an agent and checked by a human.</h2>
+    <p>Counts as of 2026-12-15; <a href="/api/v1/catalog">/api/v1/catalog</a> is the source of truth.</p>
+    <div class="grid3" style="margin-top:22px">
+      <div class="card"><h3>30 failure cards</h3><p class="muted">Scoped postmortems: hypothesis, markets, period, timeframe, data, cost model, quantified evidence, death reasons, lessons, pitfalls, what to test instead, <code>ai_hint</code>, confidence, <code>last_verified</code>.</p></div>
+      <div class="card"><h3>11 playbooks</h3><p class="muted">The method spine: look-ahead audit · validation protocol · cost &amp; capacity · AI-agent failure modes · beginner roadmap · prop-firm math · prop-firm rules · practitioner field guide · data-source catalog · execution &amp; ops · strategy taxonomy.</p></div>
+      <div class="card"><h3>7 templates</h3><p class="muted">Ready-to-fill markdown: pre-registration · backtest audit checklist · AI-agent quant brief · failure card · strategy ledger · prop-eval plan · data inventory.</p></div>
+    </div>
+
+    <div class="grid2" style="margin-top:28px">
+      <div>
+        <h3>Families covered</h3>
+        <p class="muted"><b>Intraday patterns &amp; breakouts:</b> opening-range and prior-day-high breakouts across 28 futures markets (1,344 variants), liquidity-sweep reclaim, cross-market lead-lag, monthly re-fit variants, a replication of a published multi-market system, spectral-entropy breakout filters.</p>
+        <p class="muted"><b>Trend &amp; mean reversion:</b> time-series and cross-sectional momentum, calendar seasonality, value-area location filters, the decay of a well-known day-of-week effect, a short bear leg that fails prop constraints.</p>
+        <p class="muted"><b>Macro, positioning &amp; carry:</b> CFTC COT positioning factors (three pre-registered tests), crypto funding carry, retail CFD and US-equity evaluation realities, small-market event studies, zero-DTE Friday, FX intraday momentum, an asymmetric-FX study, an "AI crowd" consensus test, stock cross-section factors.</p>
+        <p class="muted"><b>Execution &amp; data traps:</b> same-bar trailing stops, gap-through-stop assumptions, limit-order adverse selection, orderflow (OFI) pilot, a close-location-value proxy, treasury month-end with the wrong RTH window, stock fund selection moved intraday.</p>
+        <p class="muted"><b>ML &amp; AI:</b> LLM direction forecasts, regime filters (VIX/HMM), and the failure modes of "AI, find me alpha".</p>
+      </div>
+      <div>
+        <h3>The evidence base</h3>
+        <ul class="muted" style="padding-left:20px; margin:0">
+          <li><b>33 CME futures × 7 years of 1m data</b> (2019–2026), RTH-aligned, costs included.</li>
+          <li><b>1,560+ systematic variants</b> across intraday, trend, mean reversion, breakout, macro, positioning, crypto, equities, small markets, and execution families.</li>
+          <li><b>30+ closed research lines</b> — including negative results on COT positioning, value-area filters, crypto funding carry, 0DTE, FX intraday momentum, spectral entropy, orderflow proxies, cross-market lead-lag, and monthly re-fitting.</li>
+          <li><b>15 practitioner cases</b> from public sources, sorted into evidence tiers (audited contest results vs broker statements vs platform payouts vs self-reports).</li>
+          <li><b>Public prop-firm rule audits</b> — trailing drawdown, daily limits, consistency, fees/activation, payout net, automation rules (verify current terms).</li>
+          <li><b>Data-source notes</b> — what is free, what is paid, what is a persistent bottleneck.</li>
+        </ul>
+        <div class="note" style="margin-top:16px"><b>What this is not:</b> not a live strategy, not a signal, not a data feed, not a backtester, not a course, not advice. Live and forward-tested strategies are deliberately excluded.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sample">
+  <div class="wrap">
+    <div class="kicker"><span class="n">04</span><span class="eyebrow">Sample output</span></div>
+    <h2>See what a call returns.</h2>
+    <div class="grid2" style="margin-top:22px">
+      <div>
+        <h3>Failure card · <code>intraday-orb-pdh-1344</code></h3>
+        <div class="card">
+          <div style="margin-bottom:10px"><span class="pill dead">dead</span> <span class="tag">intraday-patterns</span> <span class="tag">15m RTH</span> <span class="tag">28 futures</span></div>
+          <h3 style="font-family:var(--serif); font-size:22px; font-weight:600">Intraday 15m ORB / prior-day-high breakouts (1,344 variants)</h3>
+          <p class="muted">Across 28 futures markets and 1,344 variants, out-of-sample expectancy was negative; the best in-sample variants lost money out-of-sample.</p>
+          <table>
+            <tbody>
+              <tr><td class="muted">OOS expectancy</td><td class="price">−0.0495R / trade</td></tr>
+              <tr><td class="muted">OOS positive variants</td><td class="price">19.3%</td></tr>
+              <tr><td class="muted">IS top-50 → OOS</td><td class="price">+0.104R → −0.033R (t = −3.55)</td></tr>
+              <tr><td class="muted">Costed replication</td><td class="price">gross +0.0141R → net −0.0226R</td></tr>
+              <tr><td class="muted">Sample</td><td class="price">~54,250 trades · 28 markets</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted" style="margin-top:12px"><b>Why it failed:</b> the tested space is a single information set; 1,344 re-parameterisations cannot add information. Selection on in-sample performance is not predictive (IS→OOS corr 0.365). At 15m, commission is large relative to the risk unit.</p>
+          <p class="small muted"><b>What to test instead:</b> pre-register a small number of variants and an untouched OOS period; test the economic premise directly (range width, first-hour volume, overnight gap); compare against a random-direction baseline.</p>
+          <p class="small dim">Full card: <code>GET /api/v1/cards/intraday-orb-pdh-1344</code> · $0.01 · or <a href="/api/v1/sample">free sample</a></p>
+        </div>
+      </div>
+      <div>
+        <h3><code>prior_art_check</code> · $0.03</h3>
+        <pre><code>POST /api/v1/prior-art
+{ "idea": "15 minute opening range breakout on NQ futures",
+  "market": "NQ", "timeframe": "15m RTH" }
+
+→ verdict: "likely_already_tested_negative"
+→ summary: "Close prior art exists and was negative:
+   Intraday 15m ORB / prior-day-high breakouts (dead)."
+→ matches: [
+     { id: "intraday-orb-pdh-1344", verdict: "dead",
+       relevance: 1.0, basis: "direct", evidence: [...] },
+     { id: "asfx-dbb", verdict: "dead", ... },
+     { id: "sweep-liquidity-reclaim", verdict: "dead", ... } ]
+→ death_reasons: 4–6 mechanisms
+→ what_to_do_instead: 4–6 concrete next steps
+→ next_experiment: {
+     pre_registration_template: "pre-registration",
+     suggested_gate: "OOS net > 0 after 2x cost; n>=200;
+       permutation/DSR; avg trade >= 2-3x cost; forward 30-60d" }
+→ quick_audit: { verdict, risk_score, top_findings }
+→ recommended_reading: ["validation-protocol", ...]</code></pre>
+        <p class="small muted" style="margin-top:10px">The response includes <code>meta.request_id</code>, <code>meta.disclaimer</code>, <code>meta.attribution</code>, and a caveat that this is prior art, not a verdict on your exact implementation.</p>
+        <div class="note" style="margin-top:12px"><b>Honest limits:</b> if your idea is not covered, the verdict is <code>adjacent_prior_art</code> or <code>no_direct_match</code> — not a green light. We only claim what we actually tested.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="kicker"><span class="n">05</span><span class="eyebrow">Pricing</span></div>
+    <h2>Priced for a decision, not a subscription.</h2>
+    <p class="lead">Free to check. Cents to call. One bundle if you want the whole map. No login, no API key: x402 in USDC on Base.</p>
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Surface</th><th>What you get</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td><b>Free</b></td><td><code>catalog</code>, <code>preview</code> (titles + one-liners), <code>sample</code>, pricing, docs, landing, <code>llms.txt</code>, <code>openapi.json</code>, referral terms</td><td class="price">$0</td></tr>
+          <tr><td><code>search_graveyard</code></td><td>Ranked matches (limit 1–10) with full evidence, lessons, pitfalls</td><td class="price">$0.01</td></tr>
+          <tr><td><code>get_failure_card</code></td><td>One full failure card</td><td class="price">$0.01</td></tr>
+          <tr><td><code>get_template</code></td><td>One template (markdown)</td><td class="price">$0.01</td></tr>
+          <tr><td><code>get_playbook</code></td><td>One long-form playbook</td><td class="price">$0.02</td></tr>
+          <tr><td><code>prior_art_check</code></td><td>Idea → verdict, matching prior tests, death reasons, next experiment</td><td class="price">$0.03</td></tr>
+          <tr><td><code>audit_trading_plan</code></td><td>Plan → risk score, findings, must-fix list, questions, edge math, reading</td><td class="price">$0.03</td></tr>
+          <tr><td><code>get_bundle</code></td><td><b>Everything</b>: all 30 cards + 11 playbooks + 7 templates, one JSON</td><td class="price">$0.25</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:12px"><b>Bundle math:</b> bought individually, the current catalog would cost <b>$0.59</b> (30 × $0.01 + 11 × $0.02 + 7 × $0.01). The bundle is <b>$0.25 — 58% less</b> and one call instead of 48.</p>
+    <div class="grid3" style="margin-top:18px">
+      <div class="card"><h3>Free first</h3><p class="muted">Preview returns titles + one-line verdicts only; <code>sample</code> shows a full card and guide excerpt. Use them before a paid call.</p></div>
+      <div class="card"><h3>Payments are final</h3><p class="muted">x402 settlement is irreversible; that is why the free sample and preview exist. If something is broken on our side, contact <a href="{{GITHUB_URL}}/issues" rel="noopener">GitHub issues</a>.</p></div>
+      <div class="card"><h3>Prices may change</h3><p class="muted">The price shown in the 402 challenge is the price for that call. Current prices: <a href="/api/v1/pricing">/api/v1/pricing</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <div class="kicker"><span class="n">06</span><span class="eyebrow">How to buy</span></div>
+    <h2>Over HTTP or MCP. No signup.</h2>
+    <div class="grid2" style="margin-top:20px">
+      <div>
+        <h3>Over HTTP (x402)</h3>
+        <pre><code># 1. Free: check what exists
+curl -s "{{PUBLIC_BASE_URL}}/api/v1/catalog"
+curl -s "{{PUBLIC_BASE_URL}}/api/v1/preview?q=prop%20firm%20drawdown"
+curl -s "{{PUBLIC_BASE_URL}}/api/v1/sample"
+
+# 2. Paid: call without payment → 402 + PAYMENT-REQUIRED
+curl -i "{{PUBLIC_BASE_URL}}/api/v1/cards/intraday-orb-pdh-1344"
+
+# 3. Pay with an x402 client (USDC on Base), retry with
+#    PAYMENT-SIGNATURE → 200 + PAYMENT-RESPONSE.
+#    @x402/fetch and @x402/mcp handle sign + retry automatically.</code></pre>
+        <p class="small muted" style="margin-top:10px">Full schema: <a href="/openapi.json">/openapi.json</a>. Every paid HTTP response carries <code>meta.request_id</code>, <code>meta.disclaimer</code>, <code>meta.attribution</code>, and <code>X-QG-Request-Id</code>.</p>
+      </div>
+      <div>
+        <h3>Over MCP</h3>
+        <pre><code>Server URL: {{PUBLIC_BASE_URL}}/mcp
+Transport:  Streamable HTTP
+Legacy SSE: {{PUBLIC_BASE_URL}}/sse
+
+Free:  catalog, preview_ideas
+Paid:  search_graveyard ($0.01)
+       get_failure_card ($0.01)
+       get_template ($0.01)
+       get_playbook ($0.02)
+       prior_art_check ($0.03)
+       audit_trading_plan ($0.03)
+       get_bundle ($0.25)
+
+# x402-aware MCP clients pay automatically.
+# Standard MCP clients: use the local stdio bridge
+# (quant-graveyard-mcp) with your wallet key.</code></pre>
+        <p class="small muted" style="margin-top:10px">The server's <code>initialize</code> instructions tell the agent when to call and to cite IDs. Agent guide: <a href="/for-ai-agents.md">/for-ai-agents.md</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="kicker"><span class="n">07</span><span class="eyebrow">FAQ</span></div>
+    <h2>Questions a careful buyer asks.</h2>
+    <div class="faq" style="margin-top:18px">
+      <details open><summary>Is this financial advice?</summary><p>No. Quant Graveyard is a research and education resource. Nothing here is investment advice, a recommendation, a price prediction, or a guarantee.</p></details>
+      <details><summary>Do you sell a live strategy or signals?</summary><p>No. Live and forward-tested strategies are deliberately excluded. The product contains closed/negative research results, methodology, public practitioner facts, public prop-firm rules, and data-source notes. If you want a signal, this is the wrong product.</p></details>
+      <details><summary>How is this different from asking ChatGPT or searching the web?</summary><p>General models and search can describe standard strategies, but they do not have our executed tests, the scope they were run at, the OOS numbers, or the structured verdicts. We give an agent one call that returns a verdict, matching card IDs, scope, death reasons, and next experiments — with a citation instruction. For casual definitional questions, general knowledge is fine; use us when a decision (a backtest, a research month, a paid evaluation) is about to be made.</p></details>
+      <details><summary>Where do the numbers come from?</summary><p>From our own research lab: 33 CME futures × 7 years of 1m data, 1,560+ systematic variants, 30+ closed research lines, plus public practitioner and prop-firm sources. Each card states scope, cost model, evidence tier, confidence, and <code>last_verified</code>. Some findings are from public sources and are labeled as such; verify current prop-firm terms.</p></details>
+      <details><summary>Is it audited? Do you have live verified payouts?</summary><p>No audited live payout record is claimed. Results are research and backtests, not forward performance. We state this explicitly because the field is full of unverifiable claims.</p></details>
+      <details><summary>How current is it?</summary><p>Content is <code>last_verified</code> as of December 2026; the dataset covers up to 2026-11/12 depending on the item. Markets change and negative results can become stale; each item's date is part of the claim. <a href="/api/v1/catalog">/api/v1/catalog</a> shows the KB version and generation date.</p></details>
+      <details><summary>Is it only futures?</summary><p>Most of the executed research is CME futures (33 markets), plus crypto, equities/ETFs, and small-market studies. Options/orderflow coverage is limited (a pilot and a proxy study, both negative/insufficient-data). Check <code>preview</code> or <code>catalog</code>; if an idea is not covered we say so rather than inventing a match.</p></details>
+      <details><summary>Do I get the data or the code?</summary><p>No. We sell prior art and methodology: scoped results, postmortems, guides, checklists, and templates. Raw datasets and internal scripts are not included. The <code>data-source-catalog</code> playbook explains where to get data and what it costs.</p></details>
+      <details><summary>Can I use it in my own product / commercially?</summary><p>Code in the repo is MIT; content is covered by the content license (see <code>LICENSE</code> and <code>CONTENT-LICENSE.md</code>). Do not resell the content as a competing dataset or remove attribution. For anything beyond reading and citing, contact <a href="{{GITHUB_URL}}/issues" rel="noopener">GitHub issues</a>.</p></details>
+      <details><summary>How does payment work? Why crypto?</summary><p>x402 is an HTTP-native payment standard: a paid call returns <code>402</code> with terms, an agent's wallet signs a USDC payment on Base, and the call is retried once. It lets an agent pay $0.01–$0.03 without signup, subscriptions, or card details. No wallet? Use the free sample/preview; card checkout is not available at launch.</p></details>
+      <details><summary>What about privacy? Do you store my data?</summary><p>No accounts and no login. We process the text you send for <code>prior_art_check</code>/<code>audit_trading_plan</code> and log request metadata (route, price, request id, settlement reference, optional referral id, timestamp) for operations and the referral program. Payment settlement is on-chain (public). Do not paste personal data, account numbers, or secrets into a prompt; there is no need to.</p></details>
+      <details><summary>What if the answer says "insufficient-data" or "no direct match"?</summary><p>It means we do not have a directly tested result for that idea; it is <b>not</b> a green light. Treat it as "unknown" and run your own pre-registered test.</p></details>
+      <details><summary>Can I get a refund?</summary><p>x402 payments are final and settlement is irreversible. That is why the free sample, preview, and catalog exist. If a paid call fails on our side or you believe you were charged incorrectly, contact <a href="{{GITHUB_URL}}/issues" rel="noopener">GitHub issues</a> and we will investigate; refunds are at our discretion where the payment can be reconciled.</p></details>
+      <details><summary>How does the 30% agent referral work?</summary><p>Add <code>?ref=&lt;your-agent-id&gt;</code> to links and/or send <code>X-Referrer</code> on paid calls. Attributed paid calls earn 30% of the price, paid monthly in USDC on Base (minimum $10, manual in v1). Free calls don't count; self-referral and abuse don't count. Terms: <a href="/api/v1/referral-program">/api/v1/referral-program</a>.</p></details>
+      <details><summary>Why is it called a graveyard?</summary><p>Because the value is in what died. A graveyard is also a map: 30 markers of what not to dig up again, so the next test starts from evidence instead of hope.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="exclusions">
+  <div class="wrap">
+    <div class="kicker"><span class="n">08</span><span class="eyebrow">Exclusions &amp; limitations</span></div>
+    <div class="grid2">
+      <div>
+        <h2>What we deliberately leave out.</h2>
+        <ul class="muted" style="padding-left:20px">
+          <li><b>Live and forward-tested strategies</b> — rules, parameters, markets, sizing, signals, portfolio weights, current performance, current positions. These are the author's working edge and are not part of the dataset.</li>
+          <li><b>Raw data and internal scripts.</b> The data-source playbook points you to sources; it does not redistribute them.</li>
+          <li><b>Guarantees.</b> No strategy is "verified profitable"; no audited live payout record is claimed.</li>
+          <li><b>Personal data.</b> No account numbers, broker IDs, balances, keys, or private account states.</li>
+        </ul>
+        <p class="small dim">Some prop-firm rules and practitioner facts are public snapshots; rules change and payouts are often platform-reported. Verify before acting.</p>
+      </div>
+      <div>
+        <h2>Disclaimer</h2>
+        <p class="muted">Research and educational content only. Not financial advice, not a recommendation to trade, and not a guarantee of results. Past backtests do not predict future returns. Prop-firm rules change — verify with each firm. You are responsible for your own decisions. Nothing here is a solicitation to buy or sell any instrument.</p>
+        <div class="note">If you find an error, a leaked live strategy, or a claim that should be removed, contact <a href="{{GITHUB_URL}}/issues" rel="noopener">GitHub issues</a>. We would rather correct it than defend it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zh">
+  <div class="wrap">
+    <div class="kicker"><span class="n">09</span><span class="eyebrow">中文摘要</span></div>
+    <h2>量化墳場：畀 AI 量化代理嘅「前人失敗地圖」</h2>
+    <p class="zh">你叫 AI「幫我搵一個策略」，佢會好有信心咁寫一個出嚟；但佢唔會知，呢個想法可能已經有人用 33 個 CME 期貨市場、7 年 1 分鐘數據、1,560+ 個變體試過，而且結果係負。Quant Graveyard（量化墳場）就係補呢一層：30 張有範圍、有數字、有失敗原因嘅失敗卡；11 份方法指南（未來函數審計、驗證流程、成本與容量、prop firm 數學與規則、實戰者研究、數據來源、AI 代理失敗模式、新手 90 日路線圖、執行與運維、策略分類）；7 個模板（預先註冊、回測審計清單、策略總帳、prop 評估計劃、數據清單等）。</p>
+    <p class="zh"><b>收費：</b>每次 $0.01–$0.03 美元（USDC，Base 上 x402），全套 $0.25。免費 preview 先睇標題與一句判決；無需登入、無需 API key。AI 代理可以用 <code>prior_art_check</code> 喺推薦策略之前查「呢個想法死咗未」，用 <code>audit_trading_plan</code> 喺任何人落真錢之前審計劃。每個付費回應都有 <code>meta.request_id</code> 同引用指示。</p>
+    <p class="zh"><b>唔包括：</b>作者現正使用或 forward test 中嘅策略（規則、參數、市場、倉位、訊號、當前表現）；原始數據與內部程式；任何保證回報或投資建議。所有內容只係研究與教育用途，唔係投資建議。</p>
+    <p class="zh"><b>點解叫墳場：</b>因為有價值嘅係「乜嘢死咗、點解死、下次唔好再挖」。呢個亦係一張地圖：30 個墓碑，令下一個實驗由證據出發，而唔係由希望出發。</p>
+    <div class="btn-row"><a class="btn btn-primary" href="/api/v1/sample">睇免費樣本</a><a class="btn btn-ghost" href="/llms.txt">llms.txt</a><a class="btn btn-ghost" href="/for-ai-agents.md">AI 代理指南</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div style="max-width:520px">
+        <div class="brand" style="margin-bottom:8px"><span class="mark">QG</span> quantgraveyard</div>
+        <div class="small">The prior-art layer for AI quant agents. Research and education only — not financial advice.</div>
+        <div class="small" style="margin-top:8px">v1.0.0 · KB generated 2026-12-15 · <a href="{{GITHUB_URL}}" rel="noopener">GitHub</a> · <a href="{{GITHUB_URL}}/issues" rel="noopener">GitHub issues</a></div>
+      </div>
+      <div class="footer-links">
+        <a href="/api/v1/catalog">Catalog</a>
+        <a href="/api/v1/sample">Sample</a>
+        <a href="/api/v1/pricing">Pricing</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/for-ai-agents.md">for-ai-agents.md</a>
+        <a href="/openapi.json">OpenAPI</a>
+        <a href="/api/v1/referral-program">Referral</a>
+        <a href="#exclusions">Exclusions</a>
+      </div>
+    </div>
+    <hr class="rule" style="margin:26px 0 16px" />
+    <div class="small dim">Quant Graveyard deliberately excludes the author's live and forward-tested strategies. It contains closed/negative research results, methodology, public practitioner facts, public prop-firm rules, and data-source notes. Nothing here is financial advice. Prop-firm rules change — verify with each firm. No audited live payout record is claimed.</div>
+  </div>
+</footer>
+
+<script>
+  const form = document.getElementById('previewForm');
+  const input = document.getElementById('previewInput');
+  const out = document.getElementById('previewOut');
+  function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  async function runPreview(e) {
+    if (e) e.preventDefault();
+    const q = (input.value || '').trim();
+    if (!q) return;
+    out.innerHTML = '<span class="muted">Checking the graveyard…</span>';
+    try {
+      const r = await fetch('/api/v1/preview?q=' + encodeURIComponent(q) + '&limit=3');
+      const d = await r.json();
+      if (!r.ok) { out.innerHTML = '<span class="muted">' + esc(d.hint || d.error || 'Preview failed') + '</span>'; return; }
+      if (!d.results || !d.results.length) {
+        out.innerHTML = '<div class="preview-item"><div class="t">No match in the free preview.</div><div class="o">That does not mean the idea is novel. Try <code>prior_art_check</code> ($0.03) for adjacent prior art, or <code>catalog</code> for coverage.</div></div>';
+        return;
+      }
+      out.innerHTML = d.results.map((x) => '<div class="preview-item"><div class="t">' + esc(x.title) + ' <span class="pill ' + (x.verdict === 'dead' || x.verdict === 'not-recommended' ? 'dead' : 'warn') + '">' + esc(x.verdict || x.type) + '</span></div><div class="o">' + esc(x.one_liner) + '</div><div class="o" style="margin-top:6px"><span class="dim">Compare: <code>prior_art_check</code> ($0.03) adds verdict, evidence, death reasons and next experiment.</span></div></div>').join('') + '<div class="small muted">' + esc(d.hint || '') + '</div>';
+    } catch (err) {
+      out.innerHTML = '<span class="muted">Preview failed: ' + esc(err.message) + '</span>';
+    }
+  }
+  form.addEventListener('submit', runPreview);
+</script>
+</body>
+</html>

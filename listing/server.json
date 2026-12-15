@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lol5522388-jpg/quant-graveyard",
+  "title": "Quant Graveyard",
+  "description": "Prior-art knowledge API for quant research: failure cards, guides, and plan audits.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/lol5522388-jpg/quant-graveyard",
+    "source": "github"
+  },
+  "websiteUrl": "https://YOUR-DOMAIN.example",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://YOUR-DOMAIN.example/mcp"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Fly.io config — Quant Graveyard
+# Usage:
+#   fly launch --no-deploy --copy-config --name quant-graveyard
+#   fly secrets set PAY_TO_ADDRESS=0x... PUBLIC_BASE_URL=https://<app>.fly.dev CONTACT_EMAIL=...
+#   # optional full private KB:
+#   #   base64 -w0 content/kb.json   (PowerShell: [Convert]::ToBase64String([IO.File]::ReadAllBytes("content/kb.json")))
+#   #   fly secrets set KB_JSON_B64=...
+#   fly deploy
+# Note: Fly requires a payment method; a custom domain is recommended for x402 listing sites.
+app = "quant-graveyard"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "4020"
+  TRUST_PROXY = "1"
+  DATA_DIR = "/app/data"
+  PAYMENT_MODE = "x402"
+  PAYMENT_NETWORK = "eip155:8453"
+  FACILITATOR_URL = "https://facilitator.payai.network"
+
+[http_service]
+  internal_port = 4020
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+# Persistent volume for paid-event logs (optional; add `--ha=false` style single machine).
+# [[mounts]]
+#   source = "qg_data"
+#   destination = "/app/data"

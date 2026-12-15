@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "name": "Quant Graveyard",
+    "version": "1.0.0",
+    "generated": "2026-12-15",
+    "description": "The prior-art layer for AI quant agents: 30 documented quant dead ends, 11 playbooks and 7 templates — what was tested, why it failed, and how to test the next idea without repeating the traps.",
+    "exclusions": "Live and forward-tested strategies are deliberately excluded, including their rules, parameters, markets, sizing, signals, portfolio weights and current performance. This dataset contains closed/negative research results, methodology, public practitioner facts, public prop-firm rules and data-source notes only.",
+    "disclaimer": "Research and educational content only. Not financial advice, not a recommendation to trade, and not a guarantee of results. Past backtests do not predict future returns. Prop-firm rules change — verify with each firm. You are responsible for your own decisions.",
+    "content_license": "Commercial use via the Quant Graveyard API is permitted. Resale or redistribution of the raw dataset is not permitted. Code is MIT-licensed.",
+    "full_kb_note": "This is the free sample. The full dataset is available via the x402 API (see README)."
+  },
+  "card": {
+    "id": "intraday-orb-pdh-1344",
+    "type": "failure",
+    "title": "Intraday 15m ORB / prior-day-high breakouts (1,344 variants)",
+    "category": "intraday-patterns",
+    "verdict": "dead",
+    "one_liner": "Across 28 futures markets and 1,344 variants, out-of-sample expectancy was -0.0495R per trade; the top 50 in-sample variants lost -0.033R out-of-sample (t=-3.55).",
+    "hypothesis": "An opening-range breakout or a break of yesterday's high/low marks a genuine shift in supply and demand. Entering on the break should catch the first leg of a trend with a defined stop.",
+    "scope": {
+      "markets": "28 CME futures (indices, energy, metals, grains, rates, FX; sparse metals excluded)",
+      "period": "2019-01 to 2026-11; IS 2019-2022, OOS 2023-2026",
+      "timeframe": "15m RTH bars, next-bar-open entry, stop/target/EOD exit",
+      "data": "1m OHLCV, RTH-aligned; costs included"
+    },
+    "evidence": [
+      {
+        "label": "OOS expectancy",
+        "value": "-0.0495R per trade across all 1,344 variants; 19.3% of variants had positive OOS expectancy"
+      },
+      {
+        "label": "IS top-50 to OOS",
+        "value": "+0.1041R in-sample -> -0.0333R out-of-sample (t=-3.55); 30% of the top 50 were positive OOS"
+      },
+      {
+        "label": "OOS t > 2 count",
+        "value": "2 of 1,344 variants (n >= 100), about the number expected by chance; IS-to-OOS correlation 0.365"
+      },
+      {
+        "label": "By family",
+        "value": "ORB 1,008 variants: OOS -0.0465R, 20.2% positive, 0 with t > 2. Prior-day-high breakout 168: -0.0595R, 2 with t > 2. Prior-day-high fade 168: -0.0575R, 0 with t > 2"
+      },
+      {
+        "label": "Costed minimal replication",
+        "value": "84 systems (28 markets x 3 rules, 54,250 trades): gross +0.0141R, net -0.0226R after 2 ticks + $2.50; costs were 2.6x the gross edge"
+      }
+    ],
+    "sample": {
+      "markets": 28,
+      "note": "1,344 variants (28 markets x 48-74 parameter sets); separate 84-system minimal replication with 54,250 trades."
+    },
+    "cost_model": "2 ticks slippage + $2.50 round-trip commission; next-bar-open fills and same-day exit. Costs are a major driver for the 84-system version (0.0367R cost vs 0.0141R gross), while the 1,344-variant screen was already negative before attributing cost share.",
+    "why_it_failed": [
+      "The tested space is a single information set: opening range, prior-day high/low, stop, target, direction. Once those are encoded, 1,344 re-parameterisations cannot add information; OOS performance reverts to the negative average.",
+      "The opening range and prior-day levels are public and mechanically traded. The break level attracts stop orders and often marks the high of the first move rather than the start of a trend.",
+      "Selection on in-sample performance is not predictive here: the IS-to-OOS correlation of 0.365 is too low to cover the negative mean, so picking the best variants systematically selects noise.",
+      "For the costed 84-system version, 15m bars force a large commission relative to the risk unit (e.g. ZT cost about 16.5% of R) while gross edge was only +0.0141R."
+    ],
+    "lessons": [
+      "A large grid over the same OHLC features is a test of the feature set, not a search for a winning parameter. If the whole distribution is negative, more variants cannot help.",
+      "Report the OOS performance of the in-sample top decile, not just the single best variant: +0.104R to -0.033R is the honest headline.",
+      "Expected false positives tell you what '2 variants with t > 2' means: out of 1,344 tests, 2 is roughly the random baseline.",
+      "When a strategy family fails, switch information dimensions (order book, positioning, cross-asset) rather than market or timeframe; changing the encoding of the same bars is not a new test."
+    ],
+    "what_to_test_instead": [
+      "Before any new breakout grid, pre-register a small number of variants and an untouched OOS period; treat the grid itself as a multiple-testing cost.",
+      "Test the economic premise directly: condition on opening-range width, first-hour volume or overnight gap and measure continuation vs fade with a costed event study.",
+      "If the idea is that the open range predicts the day, compare against a no-skill baseline that enters at the same time with the same stop/target but random direction; report incremental R versus that baseline.",
+      "Look for a different data source (L2/tick order flow, options positioning, macro surprises) rather than another ORB variant."
+    ],
+    "pitfalls": [
+      "Do not confuse a positive gross number from the 84-system replication with a tradable edge: 0.0141R gross minus 0.0367R cost is structurally negative.",
+      "Beware look-ahead in opening-range definitions: the range must be complete before the entry bar. An incomplete-range bug in a related test inflated the result from negative to strongly positive (t=18, +0.28R) before a mask was added.",
+      "Universe choice matters: sparse contracts were excluded; a different 28-market list or a shorter window can flip individual cells but not the distribution."
+    ],
+    "tags": [
+      "orb",
+      "opening-range",
+      "breakout",
+      "intraday",
+      "nq",
+      "futures",
+      "costs",
+      "multiple-testing"
+    ],
+    "source": "internal-lab",
+    "evidence_tier": "internal-backtest",
+    "confidence": "high",
+    "last_verified": "2026-12-15",
+    "ai_hint": "If a user proposes ORB or prior-day-high breakouts on intraday futures, cite this card before writing any backtest code."
+  },
+  "guide": {
+    "id": "look-ahead-audit",
+    "type": "guide",
+    "title": "The Look-Ahead Audit: how a backtest lies to you",
+    "category": "methodology",
+    "one_liner": "A practical audit for finding the ways a backtest sees the future, using the real look-ahead bugs and fill assumptions that turned losing systems into apparent winners in our lab.",
+    "tldr": [
+      "Look-ahead is a family of bugs, not one bug: the same bar, the same day, the same full-sample statistic, the wrong session window, or the wrong universe can all leak the future.",
+      "In our lab a same-bar trailing-stop bug produced about 96.4% of a system's reported edge: +545.3R (t = 9.67) fell to +19.6R (t = 0.38), and to -259.6R after $2.50 round-turn costs.",
+      "Using a 30-minute opening range before it was complete turned a negative 5-minute system into +0.28R per trade with t between 9 and 18; masking the incomplete range made it negative again.",
+      "Filters and conditioning variables must use prior-day data only: a same-day moving-average filter and a same-day volatility slope both produced large apparent edges that disappeared once lagged.",
+      "Audit before you optimise: fix the clock, then re-test on untouched data. If a fix changes the verdict, the audit is working."
+    ],
+    "estimated_minutes": 11,
+    "content": "# The Look-Ahead Audit: how a backtest lies to you\n\nA backtest is a machine that turns assumptions into an equity curve. Look-ahead is what happens when the machine is allowed to see the future. In our own lab it was not a rare bug. It was the most common reason a system looked brilliant, and it is the first thing we now check before believing any number.\n\nThree examples from our own work set the scale:\n\n- **The same-bar trailing stop.** A 12-model 1-minute system reported +545.3R (t = 9.67). The engine raised the stop using the current bar's high and then checked that stop against the same bar's low. Corrected, the same signals gave +19.6R (t = 0.38), and after $2.50 round-turn costs, -259.6R. About 96.4% of the reported edge came from that one bug. In the buggy version, 43.5% of stop exits sat within the best 5% of their bar; after the fix, 2.3-5.0% did.\n- **The incomplete opening range.** A 5-minute opening-range test used the 30-minute high and low before the first 30 minutes had finished. It showed roughly +0.28R per trade with t between 9 and 18. Masking the range until it was complete left MGC at +0.014R gross (t = 0.50) and MES at -0.036R gross (t = -1.87), and both were about -0.18R net after costs.\n- **The same-day filter.** A 30-minute opening fade was filtered by today's close versus today's 20-day moving average - that is, the exit price was used to decide whether to take the entry. Moving the filter to the prior day's close versus the prior day's moving average removed the apparent improvement, and the year in question stayed negative.\n\nLook-ahead does not merely add noise. It tends to select exactly the winning tail: the stop that is raised to the high gets hit only on the best bars, the range that is known in advance contains only real breakouts, the filter that knows today's close keeps only the good days. That is why a bug can turn a losing idea into a t-statistic above 9.\n\n## The 13-trap audit\n\nOur failure log has 13 recurring traps. Five are backtest and measurement errors, five are execution errors, and three are analysis errors. Only the first group is strictly look-ahead; the others are the operational and interpretive cousins that let a bad result survive.\n\n| # | Trap | What it looks like | Fix |\n|---|---|---|---|\n| 1 | Entry bar skipped | Fills happen after the signal bar, or the entry bar is excluded from stop logic | Signal at bar t, fill at t+1 open, and test the stop on the entry bar too. In one long-only breakout book, 391 of ",
+    "checklist": [
+      "Every feature and trade field has a stated decision time, and only data available then is used.",
+      "No same-bar or same-day values in filters, exits, or stops; trailing stops update after the fill check and the stop check.",
+      "The entry bar is included in stop and target logic; ambiguous bars are resolved stop-first and counted.",
+      "Gap-through stops fill at the open; limit fills require trade-through; no touch-fill assumptions.",
+      "Full-sample statistics are replaced with expanding or trailing ones; no full-sample normalisation.",
+      "Session windows, time zone, and daylight-saving-time handling are verified per market.",
+      "One trade is traced end to end from signal timestamp to fill and exit.",
+      "The censor and delay tests have been run and the results are recorded.",
+      "The universe is point-in-time and survivorship-free; rolls are cleaned and documented.",
+      "Trade counts, ambiguous bars, wrong-side stops, and rejected fills are reported.",
+      "The buggy version is archived and the before/after numbers are recorded.",
+      "If any fix changes the sign, the old result is discarded and the hypothesis returns to pre-registration."
+    ],
+    "ai_hint": "Use when a user presents a backtest, equity curve, or strategy idea and before any real money is risked; also use to review AI-generated backtest code for same-bar or same-day leakage, incomplete ranges, full-sample filters, wrong session windows, survivor universes, and optimistic fill assumptions.",
+    "tags": [
+      "look-ahead",
+      "audit",
+      "backtest",
+      "data-hygiene",
+      "methodology"
+    ],
+    "related": [
+      "validation-protocol",
+      "backtest-audit-checklist",
+      "same-bar-trailing-stop-bug",
+      "intraday-orb-pdh-1344",
+      "treasury-month-end-wrong-rth",
+      "gap-through-stop-assumption"
+    ],
+    "source": "internal-lab",
+    "evidence_tier": "internal-synthesis",
+    "confidence": "high",
+    "last_verified": "2026-12-15"
+  },
+  "template": {
+    "id": "pre-registration",
+    "type": "template",
+    "title": "Pre-registration template for a trading hypothesis",
+    "category": "methodology",
+    "one_liner": "A fill-in-the-blanks pre-registration form that fixes the hypothesis, data, decision times, costs, pass/fail gate, and test count before any backtest is run.",
+    "description": "Use this form at the start of every strategy test. Fill it in with the user before writing or running code, and file it with a timestamp. If anything changes after the first result, log it under Deviations and treat the changed version as a new test. The form is deliberately explicit about decision times and fill assumptions because those are where look-ahead and optimistic backtests enter.",
+    "content": "```markdown\n# Pre-Registration: <study_id>\n\n> Complete this before running any backtest or computing any result. Timestamp it. If you change anything after seeing data, log it under Deviations and treat the changed version as a new test.\n\n## 1. Study identity\n\n- Study ID:\n- Date and time (UTC):\n- Author:\n- Independent reviewer:\n- Prior art checked (card or guide IDs, sources):\n- Status: PRE-REGISTERED / RUNNING / COMPLETE\n\n## 2. Question and hypothesis\n\n- Question (one sentence):\n- Hypothesis (direction + mechanism):\n- Why this should exist (economic or behavioural mechanism):\n- Who is on the other side, and why would the effect persist:\n- What would falsify it:\n- Baseline (always long / equal weight / buy and hold / existing strategy):\n\n## 3. Data (fixed before the run)\n\n- Source and version:\n- Download or extraction date:\n- Markets and universe (point-in-time rule):\n- Period: total / in-sample / out-of-sample:\n- Bar size:\n- Session windows per market:\n- Time zone and daylight-saving time handling:\n- Roll, adjustment, and delisting handling:\n- Exclusions (and why):\n- Known data limitations:\n\n## 4. Features and decision times\n\nFor every feature, state the timestamp at which it becomes knowable. No value from the decision bar or later may enter a feature.\n\n| Feature | Definition | Knowable at | Lag applied |\n|---|---|---|---|\n|  |  |  |  |\n|  |  |  |  |\n\n- Rolling or expanding statistics used (and their windows):\n- Any filters, and the data they use:\n\n## 5. Trade construction\n\n- Signal bar and decision time:\n- Entry rule (for example, next-bar open) and fill price convention:\n- Stop level, order type, and whether it rests at the exchange:\n- Entry-bar stop included? (yes/no):\n- Gap-through-stop treatment (for example, fill at open):\n- Target, trailing stop, time stop, end-of-day exit:\n- Ambiguous-bar rule (stop-first?):\n- Position sizing: risk per trade, definition of 1R, compounding rule:\n- Sizing and capacity assumptions:\n\n## 6. Cost model\n\n- Commission per side, exchange and regulatory fees:\n- Tick size and tick value per market:\n- Spread assumption at entry and exit:\n- Slippage assumption (ticks):\n- Limit-order fill assumption (trade-through required?):\n- Funding, swap, borrow, or roll cost (if any):\n- Source of cost numbers; mark each as assumed or measured:\n- Cost gate: average gross trade must be at least ___ x round-trip cost; cost share must be no more than ___%:\n\n## 7. Outcomes and inference\n\n- Primary outcome (for example, mean net R per trade):\n- Secondary outcomes:\n- Statistical unit (trade / day / non-overlapping period):\n- Inference method: t / HAC lags / cluster by day / bootstrap blocks / permutation draws:\n- Sample-size floor: n >= ___ trades or ___ independent days.\n\n## 8. Pass/fail gate (all required; thresholds fixed now)\n\n1. \n2. \n3. \n4. \n\nNo post-hoc sign flips, no parameter variants, no additional factor definitions. If a hypothesis fails, record the exact numbers and stop.\n\n## 9. Multiple testing\n\n- Tests already run in this family:\n- Tests this study will add:\n- Correction method (Bonferroni / DSR / PBO / pre-registered threshold):\n- Registry entry (append-only; never delete):\n\n## 10. Robustness battery (pre-committed)\n\n- 2x cost:\n- Ex-top-5%:\n- Ex-top-1%:\n- Subperiod sign consistency (list the subperiods):\n- Permutation or placebo (number of draws):\n- Block bootstrap (block length and draws):\n- Baseline on the same fold:\n- Sensitivity to one market, day, or trade:\n- Roll and data-cleaning re-run:\n\n## 11. Forward and kill criteria\n\n- Paper or forward period: ___ trades or ___ months.\n- Kill if:\n- Data-health or reconciliation stop:\n- Promotion rule (what must be true before any real money):\n\n## 12. Results (fill only after the run)\n\n- n trades / independent days:\n- Gross and net expectancy; cost share:\n- t statistic and confidence interval:\n- IS and OOS results; baseline difference:\n- Ex-top-5%; subperiods:\n- Max drawdown; worst day; concentration:\n- Gate result: PASS / FAIL (must match section 8)\n- Verdict and one-line lesson:\n- Scripts and data version:\n- Date and time of run:\n\n## 13. Deviations log (any change after the first result)\n\n| Date | Change | Reason | New test count |\n|---|---|---|---|\n|  |  |  |  |\n```",
+    "variables": [
+      "study_id",
+      "date",
+      "author",
+      "reviewer",
+      "prior_art",
+      "question",
+      "hypothesis",
+      "mechanism",
+      "falsification",
+      "baseline",
+      "data_source",
+      "universe",
+      "period",
+      "session_windows",
+      "features",
+      "decision_times",
+      "entry_rule",
+      "stop_rule",
+      "fill_assumptions",
+      "cost_model",
+      "primary_outcome",
+      "inference_method",
+      "pass_gate",
+      "n_tests",
+      "robustness_battery",
+      "forward_kill_criteria",
+      "results",
+      "deviations"
+    ],
+    "ai_hint": "Use at the start of any strategy test: fill this in with the user before writing or running backtest code, and refuse to evaluate results whose pre-registration is missing or was edited after seeing data.",
+    "tags": [
+      "pre-registration",
+      "template",
+      "validation",
+      "methodology",
+      "research"
+    ],
+    "related": [
+      "validation-protocol",
+      "backtest-audit-checklist",
+      "ai-agent-quant-brief"
+    ],
+    "source": "internal-lab",
+    "last_verified": "2026-12-15"
+  }
+}

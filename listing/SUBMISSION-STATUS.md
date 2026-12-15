@@ -6,7 +6,14 @@
 ## Lead implementation status (2026-12-15, updated after build)
 
 **Done and tested locally** (see `README.md`, `qa/REPORT.md`, `npm test`):
-- **Interim public demo live (2026-12-16):** `https://ib4djbdiywb554ym7t4qdrw43i.srv.us` — stable-URL `srv.us` SSH tunnel through one PC (no cloud SLA; autostart + reconnect loop). Not the final cloud host. Listings in review: **mcp.directory** (submitted, pending ≤24h) and **mcpservers.org** (submitted, pending ≤2 weeks); both use this URL. **mcp.so** and **MCP Market** redirected to paid checkout ($69 / $29) and were not submitted; **MCP Registry** needs GitHub device auth; **x402scan** needs owner-approved SIWX registration; **Glama** auto-syncs after the MCP Registry; **Agentic Market/Bazaar** needs CDP keys + a settled payment.
+- **Interim public demo live (2026-12-16):** `https://ib4djbdiywb554ym7t4qdrw43i.srv.us` — stable-URL `srv.us` SSH tunnel through one PC (no cloud SLA; autostart + reconnect loop). Not the final cloud host.
+  - ✅ **x402scan**: origin registered via SIWX on 2026-12-16 (`registered: 7` paid routes, `public: 7`, `failed: 0`, `total: 14`, contact email accepted). AgentCash/x402scan discovery now has the origin.
+  - ⏳ **mcp.directory**: submitted 2026-12-16, pending review (≤24h).
+  - ⏳ **mcpservers.org**: submitted 2026-12-16 (remote URL + x402/no-auth, free review ≤2 weeks).
+  - ❌ **mcp.so** and **MCP Market**: both redirected to paid checkout ($69 / $29 after HK$562 / SGD 39.22); not submitted, no payment made.
+  - ⏳ **Official MCP Registry**: manifest valid (`server.json`, live URL); publishing needs GitHub device auth (`mcp-publisher login github`).
+  - ⏳ **Glama**: auto-syncs from the MCP Registry; direct Add Server appears to require sign-in.
+  - ⏳ **Agentic Market/Bazaar**: needs CDP keys + a settled mainnet payment.
 - ✅ x402 **v2** runtime: `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`; runtime amounts in atomic USDC (`$0.01`→`"10000"`, `$0.03`→`"30000"`, `$0.25`→`"250000"`); payment middleware runs before body/query validation; all paid routes return 402 unpaid.
 - ✅ OpenAPI: 14 paths (incl. free `/api/v1/agent-kit`); every paid op has `x-payment-info`, `responses.402`, input/output schemas and `security: []`; free ops `security: []`; `info.x-guidance`, `info.contact`, `x-agentcash-guidance.llmsTxtUrl`. `@agentcash/discovery discover` reports 14 resources, **0 warnings** (favicon + bundle input schema fixed).
 - ✅ Bazaar discovery extension on all 7 paid HTTP routes + all 7 paid MCP tools. An unpaid MCP `prior_art_check` call returns `x402Version:2`, `accepts[0].amount:"30000"` and `extensions.bazaar.info.input = {type:"mcp", toolName, example, ...}` (verified in `scripts/mcp-smoke.mjs`).

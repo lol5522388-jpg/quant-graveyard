@@ -7,14 +7,15 @@
 
 **Done and tested locally** (see `README.md`, `qa/REPORT.md`, `npm test`):
 - ✅ x402 **v2** runtime: `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`; runtime amounts in atomic USDC (`$0.01`→`"10000"`, `$0.03`→`"30000"`, `$0.25`→`"250000"`); payment middleware runs before body/query validation; all paid routes return 402 unpaid.
-- ✅ OpenAPI: 13 paths; every paid op has `x-payment-info`, `responses.402`, input/output schemas and `security: []`; free ops `security: []`; `info.x-guidance`, `info.contact`, `x-agentcash-guidance.llmsTxtUrl`. `@agentcash/discovery discover` reports 13 resources, **0 warnings** (favicon + bundle input schema fixed).
+- ✅ OpenAPI: 14 paths (incl. free `/api/v1/agent-kit`); every paid op has `x-payment-info`, `responses.402`, input/output schemas and `security: []`; free ops `security: []`; `info.x-guidance`, `info.contact`, `x-agentcash-guidance.llmsTxtUrl`. `@agentcash/discovery discover` reports 14 resources, **0 warnings** (favicon + bundle input schema fixed).
 - ✅ Bazaar discovery extension on all 7 paid HTTP routes + all 7 paid MCP tools. An unpaid MCP `prior_art_check` call returns `x402Version:2`, `accepts[0].amount:"30000"` and `extensions.bazaar.info.input = {type:"mcp", toolName, example, ...}` (verified in `scripts/mcp-smoke.mjs`).
 - ✅ Paid HTTP responses carry `meta` (`product`, `version`, `request_id`, `price_paid`, `ref`, `attribution`, `disclaimer`) + `X-QG-Request-Id` headers. Paid-event log append-only; `X-Referrer` wins over `?ref=`; MCP `referrer` accepted on `prior_art_check`/`audit_trading_plan`/`get_bundle`; only settled 200s are logged. Referral terms at `/api/v1/referral-program`.
-- ✅ Storefront at `/` (EN + 中文摘要 + free preview), `/llms.txt`, `/for-ai-agents.md`, `/openapi.json`, `/api/v1/catalog|preview|sample|pricing|stats|referral-program`, `/robots.txt`, `/sitemap.xml`, favicon.
+- ✅ Storefront at `/` (EN + 中文摘要 + free preview), `/llms.txt`, `/for-ai-agents.md`, `/openapi.json`, `/api/v1/catalog|preview|sample|pricing|stats|referral-program|agent-kit`, `/robots.txt`, `/sitemap.xml`, favicon.
 - ✅ Local stdio bridge (`quant-graveyard-mcp` → `dist/bridge.js`) built and tested end-to-end; standard MCP clients can pay through the bridge with `EVM_PRIVATE_KEY`.
-- ✅ 35 tests pass: KB validate + leak scan + search/prior-art/audit unit tests + free API + x402 HTTP E2E + MCP Streamable HTTP/SSE E2E + Bazaar MCP probe + stdio bridge E2E (mock facilitator; real `@x402/fetch` / `@x402/mcp` clients).
+- ✅ 36 tests pass: KB validate + leak scan + search/prior-art/audit unit tests + free API + agent-kit + teaser rate-limit + x402 HTTP E2E + MCP Streamable HTTP/SSE E2E + Bazaar MCP probe + stdio bridge E2E (mock facilitator; real `@x402/fetch` / `@x402/mcp` clients).
 - ✅ README, `.env.example`, Dockerfile, Render/Fly configs, deploy runbook, content license, free sample + demo fallback.
 - ✅ Public GitHub repo created and pushed: https://github.com/lol5522388-jpg/quant-graveyard (code, docs, landing, free sample, listing kit; private KB excluded). Release `v1.0.0` tagged. GitHub is NOT a working pay-per-call endpoint; the live API still needs B1/B2.
+- ✅ Free **`agent_kit`** tool/endpoint + `growth/AI-BUYER-TEST.md`: a real DeepSeek pilot where the baseline assistant never mentioned prior art, while the same assistant with the tool card called `prior_art_check` first, audited a risky prop plan ("No — not yet"), and said it would recommend/resell the product ("yes, with conditions — 30% is not the reason"). Single-run pilot, not an independent benchmark.
 
 **Not done / owner-blocked:**
 - ❌ Public HTTPS host + domain (B1), Base wallet + USDC (B2), contact email, GitHub publish (B3/CDP optional).

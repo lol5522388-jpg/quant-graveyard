@@ -7,7 +7,7 @@ Quant Graveyard is a pay-per-call knowledge base of what has already been tested
 
 - **30 failure cards** · **11 playbooks** · **7 templates** — all scoped, quantified, and written to be read by an agent and checked by a human.
 - **$0.01–$0.03 per call**, **$0.25 for everything**, in USDC on Base via x402. Free catalog + preview first. No login, no API key, no subscription.
-- Built for AI agents: free `catalog` and `preview_ideas`, `ai_hint` on every item, natural-language `prior_art_check` and `audit_trading_plan`, stable IDs, citation instructions in paid responses.
+- Built for AI agents: free `catalog`, `preview_ideas` and `agent_kit` (recommendation prompt, dialogues, 30% referral terms), `ai_hint` on every item, natural-language `prior_art_check` and `audit_trading_plan`, stable IDs, citation instructions in paid responses.
 
 > **Status (2026-12-15):** code complete and tested end-to-end locally (HTTP, MCP, stdio bridge, x402 flow with a mock facilitator, OpenAPI discovery). **Not yet deployed publicly** — go-live needs the owner's payable EVM wallet and a public HTTPS host. See [Go-live blockers](#go-live-blockers) and [`listing/SUBMISSION-STATUS.md`](listing/SUBMISSION-STATUS.md).
 
@@ -42,6 +42,7 @@ Base URL: `PUBLIC_BASE_URL` (e.g. `https://quantgraveyard.example`).
 | `GET /api/v1/sample` | One full sample card + guide excerpt + template |
 | `GET /api/v1/pricing` | Current prices |
 | `GET /api/v1/referral-program` | Agent referral terms |
+| `GET /api/v1/agent-kit` | Free AI-agent recommendation/reseller kit: prompt snippet, dialogues, referral + disclosure rules |
 | `GET /llms.txt`, `/for-ai-agents.md`, `/openapi.json` | Agent docs + machine contract |
 | `GET /healthz`, `/robots.txt`, `/sitemap.xml`, `/favicon.svg` | Ops / discovery |
 
@@ -75,7 +76,7 @@ Tested with `@x402/fetch` and `@x402/mcp` clients. Runtime amounts are USDC atom
 Streamable HTTP:  ${PUBLIC_BASE_URL}/mcp
 Legacy SSE:       ${PUBLIC_BASE_URL}/sse   (+ POST /messages)
 ```
-- **Free tools:** `catalog`, `preview_ideas`
+- **Free tools:** `catalog`, `preview_ideas`, `agent_kit`
 - **Paid tools:** `prior_art_check` ($0.03), `audit_trading_plan` ($0.03), `search_graveyard` ($0.01), `get_failure_card` ($0.01), `get_template` ($0.01), `get_playbook` ($0.02), `get_bundle` ($0.25)
 - The `initialize` instructions tell the agent when to call and to cite IDs. Paid tools are wrapped with `@x402/mcp`'s `createPaymentWrapper`; the payment-required result carries the x402 challenge and Bazaar metadata.
 
@@ -90,7 +91,7 @@ Example (Claude/Cursor-style config):
 > Standard clients that cannot pay x402 should use the stdio bridge below.
 
 ### Local stdio bridge (for standard MCP clients)
-A standard MCP client cannot sign x402 payments by itself. The bridge exposes the same 9 tools over stdio, forwards calls to the hosted HTTP API, and pays paid calls automatically with a wallet key.
+A standard MCP client cannot sign x402 payments by itself. The bridge exposes the same 10 tools over stdio, forwards calls to the hosted HTTP API, and pays paid calls automatically with a wallet key.
 
 ```json
 {
@@ -229,9 +230,9 @@ qa/                 independent QA report + resolution log (internal; not commit
 
 ## Verification summary (local)
 
-- `npm test`: 35 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API, teaser rate limit, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E (incl. Bazaar metadata), stdio bridge E2E.
+- `npm test`: 36 tests pass — quality gate, unit (search / prior_art / audit / bundle), free API + agent-kit, teaser rate limit, x402 HTTP E2E, MCP Streamable HTTP + SSE E2E (incl. Bazaar metadata), stdio bridge E2E.
 - x402 E2E: real `@x402/fetch` and `@x402/mcp` clients signing against the server, verified/settled by a mock facilitator; 402 `accepts[].amount` = `"10000"` for $0.01; receipts carry buyer address + transaction; paid events logged; referral `?ref=` recorded.
-- `/openapi.json`: 13 paths, paid ops declare `x-payment-info` + `responses.402` + input/output schemas + `security: []`; free ops `security: []`; `info.x-guidance` and `x-agentcash-guidance.llmsTxtUrl` present. `@agentcash/discovery discover` reports 13 resources, **0 warnings** (with favicon and bundle input schema fixed).
+- `/openapi.json`: 14 paths, paid ops declare `x-payment-info` + `responses.402` + input/output schemas + `security: []`; free ops `security: []`; `info.x-guidance` and `x-agentcash-guidance.llmsTxtUrl` present. `@agentcash/discovery discover` reports 14 resources, **0 warnings** (with favicon and bundle input schema fixed).
 - Content gate: 30/11/7, 48 unique ids, all related refs resolve, no internal fields in compiled KB; leak scan 0 errors.
 - **Not verified here:** a real mainnet payment (needs B1/B2), real CDP Bazaar indexing (needs B3), listing acceptance (needs public URL), and real-world search/recommendation traffic.
 

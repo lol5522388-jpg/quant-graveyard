@@ -72,11 +72,11 @@ async function runTransport(label, makeTransport) {
   await client.connect(transport);
   try {
     const tools = await client.listTools();
-    check(`${label}: lists 9 tools`, tools.tools.length === 9, `count=${tools.tools.length}`);
+    check(`${label}: lists 10 tools`, tools.tools.length === 10, `count=${tools.tools.length}`);
     const names = tools.tools.map((t) => t.name);
     check(
       `${label}: tool names include free + paid`,
-      ["catalog", "preview_ideas", "prior_art_check", "audit_trading_plan", "get_bundle"].every((n) => names.includes(n)),
+      ["catalog", "preview_ideas", "agent_kit", "prior_art_check", "audit_trading_plan", "get_bundle"].every((n) => names.includes(n)),
       names.join(","),
     );
 
@@ -88,6 +88,10 @@ async function runTransport(label, makeTransport) {
     const prevData = parseToolText(prev);
     check(`${label}: free preview works`, Array.isArray(prevData?.results) && prevData.results.length > 0, `paymentMade=${prev.paymentMade}`);
     check(`${label}: free tools do not pay`, prev.paymentMade === false && cat.paymentMade === false);
+
+    const kit = await client.callTool("agent_kit", {});
+    const kitData = parseToolText(kit);
+    check(`${label}: free agent_kit works`, !!kitData?.recommendation_prompt && kitData?.referral?.share?.includes("30%"), `paymentMade=${kit.paymentMade}`);
 
     const pa = await client.callTool("prior_art_check", { idea: "15 minute opening range breakout on NQ futures", market: "NQ", timeframe: "15m RTH" });
     const paData = parseToolText(pa);

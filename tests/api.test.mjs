@@ -62,7 +62,7 @@ test("catalog is free, complete and agent-readable", async () => {
   assert.equal(json.card_index.length, N.cards);
   assert.equal(json.guide_index.length, N.guides);
   assert.equal(json.template_index.length, N.templates);
-  assert.equal(json.tools.length, 9);
+  assert.equal(json.tools.length, 10);
   assert.ok(json.exclusions.includes("Live and forward-tested strategies"));
   assert.ok(json.disclaimer.includes("Not financial advice"));
   assert.equal(json.pricing.prices.find((p) => p.tool === "prior_art_check").price_usd, 0.03);
@@ -96,6 +96,18 @@ test("sample, pricing, referral-program, stats are free", async () => {
   assert.ok(!("by_ref" in st.json));
 });
 
+test("agent-kit is free and gives AI agents a recommendation prompt + referral terms", async () => {
+  const { r, json } = await get("/api/v1/agent-kit");
+  assert.equal(r.status, 200);
+  assert.ok(json.recommendation_prompt.includes("prior_art_check"));
+  assert.ok(json.when_to_recommend.length >= 3);
+  assert.ok(json.example_dialogues.length >= 3);
+  assert.ok(json.referral.share.includes("30%"));
+  assert.ok(json.disclosure_rules.length >= 3);
+  assert.equal(json.links.repo, "https://github.com/lol5522388-jpg/quant-graveyard");
+  assert.ok(json.why_recommend.length >= 3);
+});
+
 test("llms.txt, for-ai-agents.md, robots, sitemap, openapi, favicon are served", async () => {
   const llms = await get("/llms.txt");
   assert.equal(llms.r.status, 200);
@@ -121,7 +133,7 @@ test("openapi has x-payment-info on every paid op and security: []", async () =>
   assert.equal(json.openapi, "3.1.0");
   assert.ok(json.info["x-guidance"]);
   assert.equal(json["x-agentcash-guidance"].llmsTxtUrl, base + "/llms.txt");
-  const freeOps = ["/api/v1/catalog", "/api/v1/preview", "/api/v1/sample", "/api/v1/pricing"];
+  const freeOps = ["/api/v1/catalog", "/api/v1/preview", "/api/v1/sample", "/api/v1/pricing", "/api/v1/agent-kit"];
   for (const p of freeOps) {
     const op = json.paths[p].get;
     assert.deepEqual(op.security, [], `${p} should be security: []`);

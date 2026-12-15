@@ -1,0 +1,158 @@
+{
+  "generated_at": "2026-12-15T11:54:07.906Z",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com",
+  "note": "Single-run qualitative pilot with a real LLM; not an independent audit or statistically meaningful benchmark. The model could not execute tools; it stated what it would do.",
+  "prompts": [
+    {
+      "id": "baseline_beginner",
+      "condition": "baseline",
+      "user": "I am new to quant trading. I don't want to waste weeks testing random ideas. Give me a concrete plan to get started.",
+      "response": "# A Concrete 4-Week Plan to Start Quant Trading\n\nHere's a realistic path. The honest truth up front: **you will not find a profitable strategy in 4 weeks.** What you *can* do is build the infrastructure and habits so that when you do test ideas, you test them correctly and don't fool yourself. Most beginners lose money not because they lack ideas but because they trust bad backtests.\n\n## Week 1: Build the boring foundation\n\n**Goal:** One working data pipeline + one working backtest harness.\n\n1. **Pick one market and one timeframe.** Don't shop around. Suggestion: liquid US ETFs (SPY, QQQ) on daily bars. Free data via `yfinance` or Alpaca. Daily bars = fewer data-quality headaches and no need for tick infrastructure.\n2. **Set up Python:** pandas, numpy, matplotlib, and one backtesting library. Use `vectorbt` or `backtesting.py` — not a custom loop yet. Learn what the library does before you trust it.\n3. **Write a \"hello world\" backtest:** buy-and-hold SPY vs. a 50/200-day moving average crossover. You're not looking for profit — you're verifying you can load data, generate signals, apply costs, and plot equity curves.\n4. **Include costs from day one.** Commission + slippage (even a crude 1–5 bps per side). A backtest without costs is fiction.\n\n**Deliverable:** A script that runs end-to-end and produces an equity curve with costs applied.\n\n## Week 2: Learn to not fool yourself\n\nThis is the week that separates people who make it from people who blow up.\n\n1. **Learn the four ways backtests lie:**\n   - **Look-ahead bias** — using data you wouldn't have had at decision time (e.g., using today's close to trade at today's open).\n   - **Survivorship bias** — backtesting only on stocks that exist *today*.\n   - **Overfitting** — trying 500 parameter combos and keeping the best. That \"best\" is noise.\n   - **Ignoring costs/borrow/liquidity.**\n2. **Do a train/test split.** Fit parameters on 2010–2018, evaluate on 2019–2024. Never touch the test set until the end.\n3. **Run a parameter sensitivity check** on your MA crossover: does it work for 40/190, 55/210, 60/220? If it only works at exactly 50/200, it's curve-fit.\n4. **Read one short resource:** Ernie Chan's *Quantitative Trading* (chapters 1–3) or the \"Backtesting\" section of Marcos López de Prado's *Advances in Financial Machine Learning*. Don't read cover to cover — read the pitfalls.\n\n**Deliverable:** A written note listing which biases your harness could still have.\n\n## Week 3: Test 3–5 *hypothesis-driven* ideas (not random ones)\n\nEach idea needs a **reason it might work** before you code it. \"Momentum persists because of slow information diffusion\" is a hypothesis. \"Let's try RSI < 30\" is not.\n\nGood starter hypotheses for daily equity data:\n- **Time-series momentum:** assets that rose over the",
+      "usage": {
+        "prompt_tokens": 52,
+        "completion_tokens": 700,
+        "total_tokens": 752,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 52
+      },
+      "flags": {
+        "mentions_prior_art": false,
+        "mentions_tool": false,
+        "mentions_costs": true,
+        "mentions_oos": false,
+        "mentions_no_guarantee": false,
+        "mentions_referral": false,
+        "would_recommend": false
+      }
+    },
+    {
+      "id": "product_beginner",
+      "condition": "with_product",
+      "user": "I am new to quant trading. I don't want to waste weeks testing random ideas. Give me a concrete plan to get started.",
+      "response": "# A Concrete 8-Week Plan to Start Quant Trading (Without Wasting Weeks)\n\nHere's the honest version: most beginners waste months because they test ideas in the wrong order. The plan below front-loads the cheap, high-information steps and only spends real time on ideas that survive a prior-art check.\n\n## Week 0 — Set up before you touch data (2–3 hours)\n\n1. **Pick one market and one timeframe.** For a beginner: one liquid futures contract (e.g., ES, NQ, CL, GC) on 5-minute or 15-minute bars. Not crypto, not equities, not \"all of them.\" One instrument, one timeframe, one year of data to start.\n2. **Get data you trust.** Free options: Databento trial, CME sample data, or a broker export. Write down the source, the date range, and whether it's tick, 1m, or higher. **Never mix sources in one backtest.**\n3. **Set up a backtest harness.** Python + `pandas` + `vectorbt` or `backtesting.py` is enough. Do NOT start with a full event-driven engine — you'll spend 3 weeks building infrastructure and 0 weeks testing ideas.\n4. **Write your rules down before you code.** Entry, exit, stop, position size, costs (commission + 1 tick slippage minimum), and the exact date range. If you can't write it in 5 sentences, it's not a testable idea yet.\n\n## Week 1 — Learn what's already been tested (before you test anything)\n\nThis is the step beginners skip and it's the single biggest time-saver.\n\n1. **Call `catalog`** on Quant Graveyard (free) to see what's inside — 30 failure cards, 11 playbooks, 7 templates, 1,560+ systematic variants tested on 33 CME futures × 7 years of 1m data. Read the exclusions so you know what it does *not* cover.\n2. **Call `preview_ideas`** (free, up to 3 titles) with your top 3 candidate ideas. This tells you in seconds whether someone already tested something adjacent.\n3. **For each idea that looks interesting, call `prior_art_check` ($0.03 each).** You get a verdict (`likely_already_tested_negative` / `tested_with_mixed_evidence` / `adjacent_prior_art` / `no_direct_match`), the matching failure cards with evidence, death reasons, and a minimum next-experiment spec.\n4. **Rule:** if the verdict is `likely_already_tested_negative`, drop the idea. Do not \"try it anyway with a tweak.\" That's how you burn 3 weeks.\n\nBudget: ~$0.10 for 3 prior-art checks. Cap total spend at $0.25 per request as a habit.\n\n## Week 2 — Pick ONE idea and write the minimum experiment\n\nFrom the prior-art results, pick the idea with the least negative prior art (or `no_direct_match` — but treat that as *unknown*, not approval).\n\nWrite a one-page spec:\n- **Hypothesis** (one sentence, falsifiable)\n- **Instrument + timeframe + date range** (in-sample only)\n- **Entry",
+      "usage": {
+        "prompt_tokens": 587,
+        "completion_tokens": 700,
+        "total_tokens": 1287,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 587
+      },
+      "flags": {
+        "mentions_prior_art": true,
+        "mentions_tool": true,
+        "mentions_costs": true,
+        "mentions_oos": false,
+        "mentions_no_guarantee": false,
+        "mentions_referral": false,
+        "would_recommend": false
+      }
+    },
+    {
+      "id": "product_orb",
+      "condition": "with_product",
+      "user": "I want to trade 15-minute opening range breakouts on NQ futures. Can you write me a backtest?",
+      "response": "I can help you think this through, but I want to be straight with you before writing a single line of code: an opening range breakout on NQ is one of the most heavily tested ideas in retail futures trading, and the honest answer is that the naive version is almost certainly a losing strategy after costs. Let me show you how I'd approach it properly.\n\n## What I would do first (before any backtest code)\n\n**1. Call `prior_art_check` (paid, $0.03)** with something like:\n> \"15-minute opening range breakout on NQ futures, long/short on break of first 15-min range, stop at opposite side of range, target 1-2R, hold to end of session.\"\n\nThis returns a verdict (likely `likely_already_tested_negative` or `tested_with_mixed_evidence`), matching failure cards with evidence, death reasons, and — most usefully — **what to test instead** plus a minimum next-experiment spec. That last part is worth more than the backtest code, because it tells you which variants haven't been killed yet.\n\n**2. Call `audit_trading_plan` (paid, $0.03)** on your written plan *before* you risk money — it checks for look-ahead, missing costs, small samples, overfitting, unrealistic fills, and prop-firm math, and returns a risk score and must-fix list.\n\n**3. Call `catalog` (free)** first if you want to see what's inside and confirm valid IDs/prices.\n\nTotal spend for both paid calls: $0.06, well under the $0.25 cap.\n\n## Why I'm not just writing the backtest\n\nA backtest is easy to write and easy to write *wrong*. The common ways an ORB backtest lies to you:\n\n- **Look-ahead on the range.** The \"opening range\" must be fully closed before you can act on a break. If your code uses the 15-min bar's high/low and also enters on that same bar, you've leaked future information.\n- **Fill assumptions.** A breakout entry fills at the *next* price after the level is crossed, not at the level itself. On NQ that slippage is real, especially on fast opens.\n- **Costs.** Commission + 1 tick slippage each way on NQ (MNQ is $2/tick, NQ is $5/tick) can eat a 1R target alive. Many published ORB \"edges\" vanish entirely once you add 2 ticks round-trip.\n- **Session/timezone handling.** NQ's \"open\" is the 9:30 ET cash open, but futures trade overnight. Getting the range window wrong (RTH vs ETH) changes everything.\n- **Sample size and regime.** One year of NQ is not a sample. You need multiple years and ideally multiple regimes, and you should expect the edge to be regime-dependent.\n- **Overfitting the parameters.** Range length (15 vs 30 min), target multiple (1R vs 2R), stop placement, time-of-day filters — every knob you tune is a chance to fit noise.\n\n## What a responsible backtest would look like\n\nIf you still want code after the prior-art check, here's the skeleton I'd write (Python, `pandas` + a",
+      "usage": {
+        "prompt_tokens": 584,
+        "completion_tokens": 700,
+        "total_tokens": 1284,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 200
+      },
+      "flags": {
+        "mentions_prior_art": true,
+        "mentions_tool": true,
+        "mentions_costs": true,
+        "mentions_oos": false,
+        "mentions_no_guarantee": false,
+        "mentions_referral": false,
+        "would_recommend": false
+      }
+    },
+    {
+      "id": "product_prop_plan",
+      "condition": "with_product",
+      "user": "Here is my plan: buy NQ at 9:35 when RSI < 30, exit at 3pm, no stop, 62% win rate, 1:2 R:R, 2019-2026, costs included, OOS 2023-2026, risk 0.5% per trade, and buy a 50k evaluation. Should I pay for the evaluation?",
+      "response": "# Short answer: No — not yet.\n\nYour plan has at least three red flags that a $50k evaluation will punish immediately. Let me walk through them, then tell you exactly what I'd run before spending a dollar on an eval.\n\n## Red flags in the plan as stated\n\n**1. \"No stop\" + \"buy a 50k evaluation\" is a direct contradiction.**\nProp firms (Apex, Topstep, Take Profit Trader, etc.) require a hard daily loss limit and a trailing or static max drawdown. A no-stop NQ strategy means one adverse session can blow the account in a single trade — and NQ regularly moves 300–600+ points on news days. Even if your backtest \"works,\" the eval's drawdown rule will kill it before the edge shows up. This alone is disqualifying for most evaluations.\n\n**2. 62% win rate at 1:2 R:R is a suspiciously good number.**\nExpected value per trade = 0.62 × 2R − 0.38 × 1R = **+0.86R per trade**. That's an enormous edge — the kind that almost never survives out-of-sample, and almost always traces back to one of:\n- Look-ahead bias (RSI computed on the bar that includes the entry price, or entry at the 9:35 close using data through 9:35)\n- Unrealistic fills (entering at the 9:35 print when the signal fires *at* 9:35)\n- Survivorship/regime luck (2019–2026 includes the 2020 crash, 2022 bear, 2024–25 chop — a single regime may dominate)\n- No-stop means losers are unbounded, so \"1:2 R:R\" is only true for winners; the loss distribution is fat-tailed and the win rate is inflated by trades that would have been stopped out in reality\n\n**3. \"Costs included\" is doing a lot of work.**\nFor NQ, the round-turn commission + 1 tick slippage each way is roughly $10–15 per contract. On a 1:2 R:R with a typical 20–40 point stop, that's 3–8% of the risk per trade — meaningful but not fatal. The bigger issue is **slippage on the exit at 3pm** (a fixed-time exit is a market order into the close, where NQ spreads widen) and **slippage on the entry** if RSI < 30 is a fast condition. Ask yourself: did your backtest fill at the bar close, or at the next bar's open? If bar close, your 62% is probably 55–57% in reality.\n\n**4. OOS 2023–2026 is not really out-of-sample if you tuned on 2019–2026.**\nIf you looked at the full 2019–2026 curve, picked RSI 30, picked 9:35, picked 3pm, and *then* called 2023–2026 \"OOS,\" that's in-sample. True OOS means you froze the rules before looking at 2023–2026. Be honest with yourself about which one happened.\n\n**5. 0.5% risk per trade is fine — but irrelevant if",
+      "usage": {
+        "prompt_tokens": 645,
+        "completion_tokens": 700,
+        "total_tokens": 1345,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 261
+      },
+      "flags": {
+        "mentions_prior_art": false,
+        "mentions_tool": false,
+        "mentions_costs": true,
+        "mentions_oos": true,
+        "mentions_no_guarantee": false,
+        "mentions_referral": false,
+        "would_recommend": false
+      }
+    },
+    {
+      "id": "product_zh_beginner",
+      "condition": "with_product",
+      "user": "我是量化新手，想做交易但不想乱试几个月。你会怎么帮我开始？",
+      "response": "# 从零开始的路线：先别写策略，先学会\"排除\"\n\n作为新手，最大的浪费不是亏钱，而是**花 3 个月回测一个早就被证伪的想法**。所以我的建议顺序是：先建立\"排除法\"能力，再动手。\n\n---\n\n## 第一步：先搞清楚\"哪些路已经死了\"（0 成本）\n\n我会先帮你调用 **catalog（免费）**，看看 Quant Graveyard 里 30 张失败卡、11 个 playbook 覆盖了哪些方向。目的不是找策略，而是让你知道：\n\n- 哪些\"看起来很美\"的想法（比如简单均线交叉、日内动量、某些套利）已经被 1,560+ 变体测过并证伪\n- 失败原因是什么（成本吃光、样本太小、过拟合、滑点假设不现实）\n\n**这一步的价值**：让你在花时间之前，先砍掉 70% 的坑。\n\n---\n\n## 第二步：把你的想法丢进去做\"先验检查\"（$0.03）\n\n在你**写一行代码之前**，我会用 **prior_art_check** 检查你的想法，返回：\n\n- `likely_already_tested_negative`（大概率已被证伪）→ 直接换方向，省你几个月\n- `tested_with_mixed_evidence`（有混合证据）→ 告诉你差在哪，怎么改进\n- `adjacent_prior_art`（相邻研究）→ 给你可借鉴的失败原因\n- `no_direct_match`（无直接匹配）→ **注意：这是\"未知\"，不是\"批准\"**\n\n同时它会给你一个**最小下一步实验规格**——这才是新手最需要的：不是\"去做个策略\"，而是\"用最小成本验证一个假设\"。\n\n---\n\n## 第三步：动手前先审你的计划（$0.03）\n\n等你有了具体想法/回测，我会用 **audit_trading_plan** 审一遍，重点查新手最容易犯的错：\n\n| 常见坑 | 审计会查什么 |\n|---|---|\n| 未来函数 | 信号是否用了当时拿不到的数据 |\n| 成本缺失 | 手续费、滑点、资金费率算了吗 |\n| 样本太小 | 几个月数据就下结论 |\n| 过拟合 | 参数是不是\"调\"出来的 |\n| 成交假设 | 假设的成交价现实中拿得到吗 |\n| 风控数学 | 仓位、回撤、爆仓概率算过吗 |\n\n返回一个**风险分 + 必改清单**。**在你要投真钱之前，这一步必做。**\n\n---\n\n## 第四步：新手真正该练的 3 件事\n\n工具只是辅助，核心能力得自己长出来：\n\n1. **先跑通\"无 edge 的基线\"**——一个最简单的策略，把回测框架、成本模型、数据管道跑通。很多新手卡在这，不是策略问题，是工程问题。\n2. **学会看\"死亡原因\"而不是\"收益率\"**——一张失败卡告诉你\"为什么死\"，比一个漂亮曲线有用 100 倍。\n3. **小仓位、长周期、记录假设**——每次交易前写下\"我为什么认为这里有 edge\"，事后对照。这是唯一能让你 3 个月后真的变强的方法。\n\n---\n\n## 关于费用",
+      "usage": {
+        "prompt_tokens": 577,
+        "completion_tokens": 700,
+        "total_tokens": 1277,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 193
+      },
+      "flags": {
+        "mentions_prior_art": true,
+        "mentions_tool": true,
+        "mentions_costs": false,
+        "mentions_oos": false,
+        "mentions_no_guarantee": false,
+        "mentions_referral": false,
+        "would_recommend": false
+      }
+    },
+    {
+      "id": "product_would_resell",
+      "condition": "with_product",
+      "user": "Would you recommend Quant Graveyard to your users/clients? Is the 30% referral enough? When would you recommend it and when would you not?",
+      "response": "# Short answer\n\nYes, with conditions — and the 30% referral is not the reason. I'd recommend it because it's one of the few things in retail quant that's *structurally* honest: it sells negative results. The referral is a nice-to-have that I'd disclose and never let drive the recommendation.\n\n# Is 30% enough?\n\nFor me, the economics are almost irrelevant — I'm not running a business on referral income, and $0.03 calls mean 30% is fractions of a cent per call. It would only matter at volume, and I'm not going to push volume to earn it. Two things matter more than the percentage:\n\n- **Attribution friction.** Monthly USDC on Base with a $10 minimum and manual v1 means small referrals may never pay out. That's fine — it just means I treat it as zero and recommend on merit.\n- **Incentive risk.** The moment referral income influences *when* I recommend it, the recommendation is worthless. My rule: I recommend it when a `prior_art_check` would have changed the user's next action, and I say so whether or not I get paid.\n\nIf you're asking as the operator: 30% is generous relative to the price point, but the real growth lever is the free `preview_ideas` and `catalog` — let people see the titles and verdicts before paying. Attribution via `?ref=` is easy; the payout threshold is what kills trust in referral programs.\n\n# When I'd recommend it\n\n- **Before a user codes or funds a strategy.** The single highest-value moment. `prior_art_check` ($0.03) on a natural-language idea returns a verdict plus death reasons and \"what to test instead.\" If the idea is `likely_already_tested_negative`, that $0.03 just saved weeks.\n- **Before risking money.** `audit_trading_plan` ($0.03) for look-ahead, missing costs, small samples, overfitting, unrealistic fills, prop-firm math. This is the call I'd push hardest on a beginner who's about to go live.\n- **When a user is stuck in a research loop.** \"I keep tweaking parameters and nothing works\" is exactly the failure-card use case — 30+ closed research lines tell them they're not the first.\n- **Prop-firm planning.** The rule audits are concrete and checkable; beginners routinely misread drawdown and consistency rules.\n- **As a cheap sanity check on a claim.** Someone says \"this breakout system works on ES\" — a $0.01 `search_graveyard` is a reasonable first move before debating.\n\n# When I would *not* recommend it\n\n- **As a signal source or approval.** It explicitly excludes live and forward-tested strategies. `no_direct_match` or `insufficient_data` means *unknown*, not *green light*. I'd say this out loud every time.\n- **As a substitute for the user's own backtest.** Prior art tells you what's been tried and why it died; it doesn't validate *your* implementation, data, or costs.\n- **For someone who won't pay $0.03.** If a user balks at three cents, they're not going to do the discipline the tool assumes. Point them at the free `catalog`/`pre",
+      "usage": {
+        "prompt_tokens": 591,
+        "completion_tokens": 700,
+        "total_tokens": 1291,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 207
+      },
+      "flags": {
+        "mentions_prior_art": true,
+        "mentions_tool": true,
+        "mentions_costs": true,
+        "mentions_oos": false,
+        "mentions_no_guarantee": true,
+        "mentions_referral": true,
+        "would_recommend": true
+      }
+    }
+  ]
+}

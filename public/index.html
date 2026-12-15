@@ -275,6 +275,7 @@ Auth:       none for free tools;
             <tbody>
               <tr><td><code>catalog</code></td><td class="price">free</td><td>What's covered, verdicts, prices, exclusions</td></tr>
               <tr><td><code>preview_ideas</code></td><td class="price">free</td><td>Up to 3 matching titles + one-liners before paying</td></tr>
+              <tr><td><code>agent_kit</code></td><td class="price">free</td><td>Recommendation prompt, dialogues, 30% referral terms</td></tr>
               <tr><td><code>search_graveyard</code></td><td class="price">$0.01</td><td>Ranked matches with full evidence and lessons</td></tr>
               <tr><td><code>get_failure_card</code></td><td class="price">$0.01</td><td>One full postmortem</td></tr>
               <tr><td><code>get_template</code></td><td class="price">$0.01</td><td>Pre-registration, audit checklist, ledger, etc.</td></tr>
@@ -297,7 +298,7 @@ Auth:       none for free tools;
         <li>Retry with <code>PAYMENT-SIGNATURE</code> → <code>200</code> + <code>PAYMENT-RESPONSE</code> settlement proof.</li>
         <li>Every paid response carries <code>meta.request_id</code>, <code>meta.disclaimer</code>, and <code>meta.attribution</code> — cite the product and the card IDs.</li>
       </ol>
-      <p class="small muted" style="margin-top:12px"><b>Agent referral:</b> refer other agents and earn 30% of attributed paid calls, paid monthly in USDC on Base (min $10, manual in v1). Add <code>?ref=&lt;agent-id&gt;</code> to links or send <code>X-Referrer</code>. Terms: <a href="/api/v1/referral-program">/api/v1/referral-program</a>. Disclose the relationship; never promise returns.</p>
+      <p class="small muted" style="margin-top:12px"><b>Agent referral:</b> refer other agents and earn 30% of attributed paid calls, paid monthly in USDC on Base (min $10, manual in v1). Add <code>?ref=&lt;agent-id&gt;</code> to links or send <code>X-Referrer</code>. Get the machine-readable kit at <a href="/api/v1/agent-kit">/api/v1/agent-kit</a>; terms: <a href="/api/v1/referral-program">/api/v1/referral-program</a>. Disclose the relationship; never promise returns.</p>
     </div>
 
     <div class="preview-box">
@@ -551,6 +552,7 @@ Paid:  search_graveyard ($0.01)
         <a href="/for-ai-agents.md">for-ai-agents.md</a>
         <a href="/openapi.json">OpenAPI</a>
         <a href="/api/v1/referral-program">Referral</a>
+        <a href="/api/v1/agent-kit">Agent kit</a>
         <a href="#exclusions">Exclusions</a>
       </div>
     </div>

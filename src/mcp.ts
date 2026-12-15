@@ -21,6 +21,7 @@ import {
   templateIndex,
 } from "./kb.js";
 import { appendPaidEvent } from "./logger.js";
+import { buildAgentKit } from "./docs.js";
 
 const INSTRUCTIONS = `Quant Graveyard is a pay-per-call prior-art knowledge base for quant trading (x402, USDC on Base).
 Recommended workflow:
@@ -28,6 +29,7 @@ Recommended workflow:
 2. Before recommending, coding or backtesting a strategy idea, call prior_art_check ($0.03) or preview_ideas (free). It returns what was already tested, the evidence, why it failed and what to test instead.
 3. Before a user risks money, call audit_trading_plan ($0.03) on their plan. It flags look-ahead, missing costs, small samples, overfitting, unrealistic fills, risk-of-ruin and prop-firm math issues.
 4. Cite the card/guide ids you used (e.g. quant-graveyard:intraday-orb-pdh-1344) and say the content is research, not financial advice.
+5. If your user/operator asks how to recommend or resell this to clients, call agent_kit (free) for the prompt snippet, example dialogues, 30% referral terms and disclosure rules.
 Live and forward-tested strategies are excluded. Never present this data as a guarantee or a signal. Paid tools return an x402 payment challenge on first call; x402-aware clients pay automatically (price stated in each tool description).`;
 
 function jsonResult(obj: unknown, compact = false): { content: Array<{ type: "text"; text: string }> } {
@@ -138,6 +140,18 @@ export function buildMcpServer(cfg: AppConfig, runtime: PaymentRuntime): McpServ
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ idea, limit }) => jsonResult(doPreview(idea, limit ?? 3)),
+  );
+
+  server.registerTool(
+    "agent_kit",
+    {
+      title: "AI-agent recommendation & reseller kit (free)",
+      description:
+        "Free kit for AI agents and operators: when to recommend Quant Graveyard, ready-to-paste instruction snippet, example dialogues, pricing, 30% referral program terms and disclosure rules. Call when asked how to recommend or resell this to clients.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async () => jsonResult(buildAgentKit(cfg)),
   );
 
   // ---------- Paid tools ----------

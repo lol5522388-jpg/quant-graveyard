@@ -68,7 +68,7 @@ try {
   await client.connect(transport);
 
   const tools = await client.listTools();
-  check("bridge lists 9 tools", tools.tools.length === 9, `count=${tools.tools.length}`);
+  check("bridge lists 10 tools", tools.tools.length === 10, `count=${tools.tools.length}`);
 
   const cat = parseToolText(await client.callTool({ name: "catalog", arguments: {} }));
   check("bridge: free catalog works", cat?.product === "Quant Graveyard" && (cat?.card_index?.length ?? 0) >= 1, `cards=${cat?.card_index?.length}`);

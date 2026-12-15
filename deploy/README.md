@@ -96,7 +96,7 @@ curl -si "$BASE/api/v1/cards/intraday-orb-pdh-1344" | sed -n '1,12p'
 # 5. MCP over Streamable HTTP (x402-aware client) and the stdio bridge
 #    (see scripts/mcp-smoke.mjs and scripts/bridge-smoke.mjs; point QG_BASE_URL at $BASE)
 
-# 6. OpenAPI discovery check (should report 13 resources and no warnings)
+# 6. OpenAPI discovery check (should report 14 resources and no warnings)
 npx -y @agentcash/discovery@latest discover "$BASE" --json
 npx -y @agentcash/discovery@latest check "$BASE/api/v1/prior-art" --json
 

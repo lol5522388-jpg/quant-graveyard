@@ -27,6 +27,7 @@ import {
 } from "./kb.js";
 import { buildMcpServer } from "./mcp.js";
 import {
+  buildAgentKit,
   buildForAiAgents,
   buildLlmsTxt,
   buildOpenApi,
@@ -108,7 +109,7 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
   app.use(express.json({ limit: "512kb" }));
 
   // Free-endpoint rate limit (paid routes are not limited here)
-  const limitedPaths = ["/api/v1/catalog", "/api/v1/preview", "/api/v1/sample", "/api/v1/pricing", "/api/v1/stats"];
+  const limitedPaths = ["/api/v1/catalog", "/api/v1/preview", "/api/v1/sample", "/api/v1/pricing", "/api/v1/stats", "/api/v1/agent-kit"];
   app.use(limitedPaths, (req, res, next) => {
     const r = limiter(req.ip || "unknown");
     res.setHeader("X-RateLimit-Limit", String(cfg.freeRatePerMinute));
@@ -171,6 +172,7 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
         sample: "/api/v1/sample",
         preview: "/api/v1/preview?q=opening%20range%20breakout",
         referral_program: "/api/v1/referral-program",
+        agent_kit: "/api/v1/agent-kit",
         repo: PRODUCT.repo,
       },
       how_to_buy: {
@@ -208,6 +210,10 @@ export function createApp(cfg: AppConfig, runtime: PaymentRuntime): Express {
 
   app.get("/api/v1/referral-program", (_req, res) => {
     res.json(buildReferralProgram());
+  });
+
+  app.get("/api/v1/agent-kit", (_req, res) => {
+    res.json(buildAgentKit(cfg));
   });
 
   app.get("/api/v1/stats", (req, res) => {

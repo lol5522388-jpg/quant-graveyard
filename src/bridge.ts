@@ -107,6 +107,23 @@ server.registerTool(
 );
 
 server.registerTool(
+  "agent_kit",
+  {
+    title: "AI-agent recommendation & reseller kit (free)",
+    description: "Free kit for AI agents/operators: when to recommend Quant Graveyard, prompt snippet, example dialogues, pricing, 30% referral terms and disclosure rules.",
+    inputSchema: {},
+    annotations: ro,
+  },
+  async () => {
+    try {
+      return jsonResult(await call("/api/v1/agent-kit"));
+    } catch (e: any) {
+      return errResult(e.message);
+    }
+  },
+);
+
+server.registerTool(
   "prior_art_check",
   {
     title: "Prior-art check for an idea ($0.03)",

@@ -42,3 +42,5 @@ srv*.log
 serveo*.log
 mcppub*.log
 release-notes.tmp.md
+
+listing/server.live.json

@@ -14,8 +14,8 @@
   - ⏳ **mcp.directory**: submitted 2026-12-16, pending review (≤24h).
   - ⏳ **mcpservers.org**: submitted 2026-12-16 (remote URL + x402/no-auth, free review ≤2 weeks).
   - ❌ **mcp.so** and **MCP Market**: both redirected to paid checkout ($69 / $29 after HK$562 / SGD 39.22); not submitted, no payment made.
-  - ⏳ **Official MCP Registry**: manifest valid (`server.json`, live URL); publishing needs GitHub device auth (`mcp-publisher login github`).
-  - ⏳ **Glama**: auto-syncs from the MCP Registry; direct Add Server appears to require sign-in.
+  - ✅ **Official MCP Registry**: published 2026-12-16 — `io.github.lol5522388-jpg/quant-graveyard@1.0.4`; verified via `GET https://registry.modelcontextprotocol.io/v0/servers?search=quant-graveyard`. Glama hourly sync should pick it up.
+  - ✅ **Glama**: auto-indexed from GitHub at https://glama.ai/mcp/servers/lol5522388-jpg/quant-graveyard (10 tools, TDQS A 3.8/5.0); now also syncing from the official MCP Registry. Claim via GitHub sign-in is optional.
   - ⏳ **Agentic Market/Bazaar**: needs CDP keys + a settled mainnet payment.
 - ✅ x402 **v2** runtime: `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`; runtime amounts in atomic USDC (`$0.01`→`"10000"`, `$0.03`→`"30000"`, `$0.25`→`"250000"`); payment middleware runs before body/query validation; all paid routes return 402 unpaid.
 - ✅ OpenAPI: 14 paths (incl. free `/api/v1/agent-kit`); every paid op has `x-payment-info`, `responses.402`, input/output schemas and `security: []`; free ops `security: []`; `info.x-guidance`, `info.contact`, `x-agentcash-guidance.llmsTxtUrl`. `@agentcash/discovery discover` reports 14 resources, **0 warnings** (favicon + bundle input schema fixed).
@@ -31,7 +31,7 @@
 **Not done / owner-blocked:**
 - ⏳ Final cloud host + custom domain (B1) — interim srv.us endpoint is live; Render needs an API key, HF Docker needs PRO. Receiving wallet is live (fresh Base wallet); buyer still needs USDC for the first real settlement (B2). Contact email set; GitHub repo public; B3/CDP optional.
 - ❌ **CDP Facilitator auth is not implemented.** The code supports `FACILITATOR_URL` + optional Bearer `FACILITATOR_TOKEN`; CDP uses JWT (`CDP_API_KEY_ID`/`CDP_API_KEY_SECRET`) and needs a small adapter. Default mainnet facilitator is PayAI (`https://facilitator.payai.network`, no key, advertises `bazaar`); CDP/Agentic Market listing still needs the adapter or a CDP-compatible endpoint.
-- ❌ Real mainnet payment, real Bazaar/CDP indexing, official MCP Registry publish, x402-list, mcp.so/MCP Market (paid), awesome-list PRs, launch posts. x402scan/true402/Agent402/Glama are live; mcp.directory + mcpservers.org are in review.
+- ❌ Real mainnet payment, real Bazaar/CDP indexing, x402-list, mcp.so/MCP Market (paid), awesome-list PRs, launch posts. Official MCP Registry + x402scan/true402/Agent402/Glama are live; mcp.directory + mcpservers.org are in review.
 
 **Actual env names in code:** `PUBLIC_BASE_URL`, `PAYMENT_MODE`, `PAYMENT_NETWORK`, `PAY_TO_ADDRESS`, `FACILITATOR_URL`, `FACILITATOR_TOKEN`, `KB_PATH`, `KB_JSON_B64`, `CONTACT_EMAIL`, `DATA_DIR`, `ADMIN_TOKEN`, `TRUST_PROXY`, `FREE_RATE_PER_MINUTE`. (The `X402_PAY_TO` / `CDP_API_KEY_ID` names below are from the pre-build research notes; use the actual names in `README.md` / `.env.example`.)
 
@@ -265,7 +265,7 @@ curl -s "https://registry.modelcontextprotocol.io/v0.1/servers?search=quant-grav
 
 | Channel | Date submitted | Status (`not started` / `submitted` / `in review` / `approved` / `live` / `rejected` / `blocked`) | Listing URL | Version | Notes / reviewer / next step |
 |---|---|---|---|---|---|
-| Official MCP Registry | — | not started | — | — | — |
+| Official MCP Registry | `io.github.lol5522388-jpg/quant-graveyard@1.0.4` | published 2026-12-16 | https://registry.modelcontextprotocol.io/v0/servers?search=quant-graveyard | — | — |
 | Glama | — | not started | — | — | auto after registry |
 | mcp.so | — | not started | — | — | — |
 | PulseMCP | — | blocked (paused) | — | — | auto after registry |

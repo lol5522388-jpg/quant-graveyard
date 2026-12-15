@@ -330,6 +330,7 @@ export function buildLlmsTxt(cfg: AppConfig): string {
 - [Free preview](${base}/api/v1/preview?q=opening%20range%20breakout): titles + one-line verdicts (free)
 - [Sample](${base}/api/v1/sample): one full failure card + guide excerpt (free)
 - [OpenAPI](${base}/openapi.json): machine-readable API contract with x402 pricing
+- [x402 service manifest](${base}/.well-known/x402-service.json): discovery manifest for x402 registries
 - [For AI agents](${base}/for-ai-agents.md): when to call, prompts, MCP setup
 - [Agent recommendation & reseller kit](${base}/api/v1/agent-kit): triggers, prompt snippet, dialogues, 30% referral terms (free)
 - [Referral program](${base}/api/v1/referral-program): how AI agents can earn a share

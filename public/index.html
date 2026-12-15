@@ -180,6 +180,7 @@
         <p>Scoped, citable, and priced for autonomous purchase: <b>$0.01–$0.03 per call</b>, or <b>$0.25 for everything</b>. Free preview first. No login. x402 in USDC on Base.</p>
         <div class="btn-row">
           <a class="btn btn-primary" href="/api/v1/sample">Read the free sample</a>
+          <a class="btn btn-primary" href="/api/v1/bundle">Buy in browser · $0.25</a>
           <a class="btn btn-ghost" href="#for-ai-agents">Connect the MCP server</a>
           <a class="btn btn-ghost" href="#pricing">See pricing</a>
         </div>
@@ -424,6 +425,7 @@ Auth:       none for free tools;
       </table>
     </div>
     <p class="small muted" style="margin-top:12px"><b>Bundle math:</b> bought individually, the current catalog would cost <b>$0.59</b> (30 × $0.01 + 11 × $0.02 + 7 × $0.01). The bundle is <b>$0.25 — 58% less</b> and one call instead of 48.</p>
+    <p class="small" style="margin-top:10px"><b>Paying as a human?</b> <a href="/api/v1/bundle"><b>Open the bundle checkout →</b></a> A built-in x402 paywall lets you connect MetaMask / Coinbase Wallet (or another EVM wallet on Base), pay USDC, and view the JSON. No account; you need a little USDC on Base. <span class="muted">(Wallet connect is supplied by the official <code>@x402/paywall</code> UI; real mainnet settlement is still being tested.)</span></p>
     <div class="grid3" style="margin-top:18px">
       <div class="card"><h3>Free first</h3><p class="muted">Preview returns titles + one-line verdicts only; <code>sample</code> shows a full card and guide excerpt. Use them before a paid call.</p></div>
       <div class="card"><h3>Payments are final</h3><p class="muted">x402 settlement is irreversible; that is why the free sample and preview exist. If something is broken on our side, contact <a href="{{GITHUB_URL}}/issues" rel="noopener">GitHub issues</a>.</p></div>
@@ -436,6 +438,7 @@ Auth:       none for free tools;
   <div class="wrap">
     <div class="kicker"><span class="n">06</span><span class="eyebrow">How to buy</span></div>
     <h2>Over HTTP or MCP. No signup.</h2>
+    <p class="small" style="margin-top:10px"><b>Humans:</b> <a href="/api/v1/bundle"><b>open the bundle checkout in a browser</b></a> → connect MetaMask / Coinbase Wallet → pay USDC on Base. <b>AI agents:</b> connect the MCP server or call the HTTP API; an x402-aware client pays automatically. There is no credit-card checkout.</p>
     <div class="grid2" style="margin-top:20px">
       <div>
         <h3>Over HTTP (x402)</h3>

@@ -59,6 +59,24 @@ try {
   // ----- HTTP -----
   const unpaid = await fetch(`${base}/api/v1/search?q=opening%20range%20breakout&limit=2`);
   check("unpaid search returns 402", unpaid.status === 402, `status=${unpaid.status}`);
+
+  // Browser checkout: a real browser Accept + UA gets the @x402/paywall wallet UI,
+  // not the API JSON teaser. This is the human "connect wallet and pay" path.
+  const browser = await fetch(`${base}/api/v1/bundle`, {
+    headers: {
+      Accept: "text/html,application/xhtml+xml",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
+    },
+  });
+  const bhtml = await browser.text();
+  check(
+    "browser request gets the x402 wallet paywall (Connect Wallet / MetaMask / Coinbase)",
+    browser.status === 402 &&
+      (browser.headers.get("content-type") || "").includes("text/html") &&
+      /Connect Wallet|MetaMask|Coinbase/i.test(bhtml) &&
+      /Quant Graveyard/i.test(bhtml),
+    `status=${browser.status} bytes=${bhtml.length}`,
+  );
   const req = decodeHeader(unpaid, "PAYMENT-REQUIRED");
   check("402 has PAYMENT-REQUIRED header", !!req);
   if (req) {

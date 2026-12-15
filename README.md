@@ -67,6 +67,8 @@ Full contract with `x-payment-info`, input/output schemas and `402` declarations
 
 Tested with `@x402/fetch` and `@x402/mcp` clients. Runtime amounts are USDC atomic units (`$0.01` → `"10000"`); OpenAPI amounts are decimal USD (`"0.010000"`).
 
+**Humans in a browser:** open any paid endpoint in a browser (or click "Buy in browser" on the landing page). With `Accept: text/html` the server returns the official `@x402/paywall` UI, which lets the visitor connect MetaMask / Coinbase Wallet (EVM on Base), pay USDC, and view the result. API clients that send `Accept: */*` still receive the JSON 402 + `PAYMENT-REQUIRED` header. There is no credit-card checkout. Real mainnet settlement has not yet been tested with funds; the browser paywall UI is verified to render.
+
 ---
 
 ## MCP
